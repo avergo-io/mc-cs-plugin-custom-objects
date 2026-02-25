@@ -64,5 +64,5 @@ MIT License - see [LICENSE](../LICENSE)
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/Torn-Marketing/mc-cs-plugin-custom-objects/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/Torn-Marketing/mc-cs-plugin-custom-objects/discussions)
+- **Issues**: [GitHub Issues](https://github.com/avergo-io/mc-cs-plugin-custom-objects/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/avergo-io/mc-cs-plugin-custom-objects/discussions)
