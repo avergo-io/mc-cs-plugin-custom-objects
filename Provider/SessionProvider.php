@@ -4,8 +4,16 @@ declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Provider;
 
-use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
+/**
+ * Session data provider for pagination and filtering state.
+ *
+ * This class is NEVER autowired or registered as a service.
+ * It is only instantiated by SessionProviderFactory.
+ *
+ * @internal
+ */
 class SessionProvider
 {
     /**
@@ -34,7 +42,7 @@ class SessionProvider
     private const KEY_FILTER = 'filter';
 
     /**
-     * @var Session
+     * @var SessionInterface
      */
     private $session;
 
@@ -48,7 +56,7 @@ class SessionProvider
      */
     private $namespace;
 
-    public function __construct(Session $session, string $namespace, int $defaultPageLimit)
+    public function __construct(SessionInterface $session, string $namespace, int $defaultPageLimit)
     {
         $this->session          = $session;
         $this->namespace        = $namespace;

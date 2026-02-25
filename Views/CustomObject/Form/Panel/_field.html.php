@@ -26,11 +26,11 @@ $panelId = !empty($panelId) ? $panelId : (int) $customField->vars['value']->getO
             ]
 );
         ?>" class="btn btn-default btn-edit">
-            <i class="fa fa-pencil-square-o text-primary"></i>
+            <i class="ri-edit-line text-primary"></i>
         </button>
 
         <a type="button" data-hide-panel="true" class="btn btn-default">
-            <i class="fa fa-trash-o text-danger"></i>
+            <i class="ri-delete-bin-line text-danger"></i>
         </a>
 
     </div>
@@ -46,7 +46,7 @@ $panelId = !empty($panelId) ? $panelId : (int) $customField->vars['value']->getO
         <?php echo $view['form']->rest($customField); ?>
     </div>
     <div class="panel-footer">
-        <i class="fa fa-cog" aria-hidden="true"></i>
+        <i class="ri-settings-3-line" aria-hidden="true"></i>
         <span class="inline-spacer"><?php echo $customFieldEntity->getTypeObject()->getName(); ?></span>
     </div>
 </div>

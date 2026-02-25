@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -47,7 +53,7 @@ class SegmentFiltersDictionarySubscriber implements EventSubscriberInterface
     }
 
     /**
-     * @throws \Doctrine\DBAL\DBALException
+     * @throws \Doctrine\DBAL\Exception
      */
     public function onGenerateSegmentDictionary(SegmentDictionaryGenerationEvent $event): void
     {
@@ -66,7 +72,7 @@ class SegmentFiltersDictionarySubscriber implements EventSubscriberInterface
             ->leftJoin('o', MAUTIC_TABLE_PREFIX.'custom_field', 'f', 'f.custom_object_id = o.id');
 
         $registeredObjects                = [];
-        $fields                           = $this->executeSelect($queryBuilder)->fetchAll();
+        $fields                           = $this->executeSelect($queryBuilder)->fetchAllAssociative();
         $isCustomObjectMergeFilterEnabled = $this->configProvider->isCustomObjectMergeFilterEnabled();
         $cmoType                          = CustomItemNameFilterQueryBuilder::getServiceId();
         $cmfType                          = CustomFieldFilterQueryBuilder::getServiceId();

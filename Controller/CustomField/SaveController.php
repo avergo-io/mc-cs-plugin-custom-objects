@@ -1,11 +1,24 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Controller\CustomField;
 
 use Doctrine\Common\Collections\ArrayCollection;
-use Mautic\CoreBundle\Controller\CommonController;
+use Doctrine\Persistence\ManagerRegistry;
+use Mautic\CoreBundle\Factory\ModelFactory;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use Mautic\CoreBundle\Helper\UserHelper;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+use Mautic\CoreBundle\Service\FlashBag;
+use Mautic\CoreBundle\Translation\Translator;
+use MauticPlugin\CustomObjectsBundle\Controller\CustomObjectsBaseController;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomField;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomFieldFactory;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
@@ -17,11 +30,12 @@ use MauticPlugin\CustomObjectsBundle\Model\CustomFieldModel;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomFieldPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomFieldRouteProvider;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactory;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Translation\TranslatorInterface;
 
 /**
  * This controller is not used for saving to database, it is used only to generate forms and data validation.
@@ -29,7 +43,7 @@ use Symfony\Component\Translation\TranslatorInterface;
  *
  * @see \MauticPlugin\CustomObjectsBundle\Controller\CustomObject\SaveController::saveAction
  */
-class SaveController extends CommonController
+class SaveController extends CustomObjectsBaseController
 {
     /**
      * @var FormFactory
@@ -62,21 +76,44 @@ class SaveController extends CommonController
     private $customObjectModel;
 
     public function __construct(
+        // Parent dependencies (CommonController via CustomObjectsBaseController)
+        ManagerRegistry $doctrine,
+        ModelFactory $modelFactory,
+        UserHelper $userHelper,
+        CoreParametersHelper $coreParametersHelper,
+        EventDispatcherInterface $dispatcher,
+        Translator $translator,
+        FlashBag $flashBag,
+        RequestStack $requestStack,
+        ?CorePermissions $security,
+        // Controller-specific dependencies
         FormFactory $formFactory,
-        TranslatorInterface $translator,
         CustomFieldModel $customFieldModel,
         CustomFieldFactory $customFieldFactory,
         CustomFieldPermissionProvider $permissionProvider,
         CustomFieldRouteProvider $fieldRouteProvider,
         CustomObjectModel $customObjectModel
     ) {
+        parent::__construct(
+            $doctrine,
+            $modelFactory,
+            $userHelper,
+            $coreParametersHelper,
+            $dispatcher,
+            $translator,
+            $flashBag,
+            $requestStack,
+            $security
+        );
+        
         $this->formFactory             = $formFactory;
-        $this->translator              = $translator;
+        $this->translator              = $translator; // Use parent's translator
         $this->customFieldModel        = $customFieldModel;
         $this->customFieldFactory      = $customFieldFactory;
         $this->permissionProvider      = $permissionProvider;
         $this->fieldRouteProvider      = $fieldRouteProvider;
         $this->customObjectModel       = $customObjectModel;
+        // $this->twig now inherited from CustomObjectsBaseController and set via setTwig()
     }
 
     /**
@@ -112,7 +149,7 @@ class SaveController extends CommonController
             return $this->accessDenied(false, $e->getMessage());
         }
 
-        $this->recreateOptionsFromPost($request->get('custom_field'), $customField);
+        $this->recreateOptionsFromPost($request->request->all('custom_field'), $customField);
 
         $action = $this->fieldRouteProvider->buildSaveRoute($fieldType, $fieldId, $customObject->getId(), $panelCount, $panelId);
         $form   = $this->formFactory->create(CustomFieldType::class, $customField, ['action' => $action]);
@@ -134,7 +171,7 @@ class SaveController extends CommonController
                     'customField' => $customField,
                     'form'        => $form->createView(),
                 ],
-                'contentTemplate' => 'CustomObjectsBundle:CustomField:form.html.php',
+                'contentTemplate' => '@MauticCustomObjects/CustomField/form.html.twig',
                 'passthroughVars' => [
                     'mauticContent' => 'customField',
                     'route'         => $route,
@@ -156,7 +193,7 @@ class SaveController extends CommonController
             $customField->setOrder(0); // Append new panel to top
             $panelId        = (int) $request->get('panelCount');
             $isNew          = true;
-            $rawCustomField = $request->get('custom_field');
+            $rawCustomField = $request->request->all('custom_field');
             if (isset($rawCustomField['defaultValue'])) {
                 $customField->setDefaultValue($rawCustomField['defaultValue']);
             }
@@ -177,8 +214,8 @@ class SaveController extends CommonController
             $customObject
         );
 
-        $template = $this->render(
-            'CustomObjectsBundle:CustomObject:_form-fields.html.php',
+        $templateContent = $this->twig->render(
+            '@MauticCustomObjects/CustomObject/_form-fields.html.twig',
             [
                 'form'          => $form->createView(),
                 'panelId'       => $panelId, // Panel id to me replaced if edit
@@ -188,8 +225,6 @@ class SaveController extends CommonController
                 'deletedFields' => [],
             ]
         );
-
-        $templateContent = $template->getContent();
         // Replace order indexes witch free one to prevent duplicates in panel list
         $templateContent = str_replace(
             ['_0_', '[0]'],

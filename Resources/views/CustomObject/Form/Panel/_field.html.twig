@@ -1,0 +1,44 @@
+{#
+ # Base panel template for custom object form fields
+ #}
+{% set customFieldEntity = customField.vars.data %}
+{% set customFieldVars = customField.vars %}
+{% set customFieldVars = customFieldVars|merge({'index': customFieldVars.name}) %}
+{% set order = customFieldVars.value.order|default(0) %}
+{% set deleted = (app.request.request.all('custom_object')['customFields'][order]['deleted']|default(false)) ? 'display:none;' : '' %}
+{% set panelId = panelId|default(customFieldVars.value.order|default(0)) %}
+
+<div class="panel form-field-wrapper ui-sortable-handle" id="customField_{{ panelId }}" {% if deleted %}style="{{ deleted }}"{% endif %}>
+
+    <div class="form-buttons btn-group" role="group" aria-label="Field options" style="width: 77px;">
+
+        <button type="button" data-toggle="ajaxmodal" data-target="#objectFieldModal"
+                href="{{ path('mautic_custom_field_form', {
+                    'fieldId': customFieldEntity.id,
+                    'objectId': customObject.id,
+                    'fieldType': customFieldEntity.typeObject.key
+                }) }}" class="btn btn-default btn-edit">
+            <i class="ri-edit-line text-primary"></i>
+        </button>
+
+        <a type="button" data-hide-panel="true" class="btn btn-default">
+            <i class="ri-delete-bin-line text-danger"></i>
+        </a>
+
+    </div>
+
+    <div class="row ml-0 mr-0">
+        <div class="mauticform-row">
+            <div class="col-xs-10">
+                {{ form_row(customField.defaultValue) }}
+            </div>
+        </div>
+    </div>
+    <div class="hidden-fields">
+        {{ form_rest(customField) }}
+    </div>
+    <div class="panel-footer">
+        <i class="ri-settings-3-line" aria-hidden="true"></i>
+        <span class="inline-spacer">{{ customFieldEntity.typeObject.name }}</span>
+    </div>
+</div>

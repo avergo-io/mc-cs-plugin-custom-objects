@@ -1,11 +1,24 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Controller\CustomObject;
 
-use Mautic\CoreBundle\Controller\CommonController;
+use Doctrine\Persistence\ManagerRegistry;
+use Mautic\CoreBundle\Factory\ModelFactory;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use Mautic\CoreBundle\Helper\UserHelper;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Service\FlashBag;
+use Mautic\CoreBundle\Translation\Translator;
+use MauticPlugin\CustomObjectsBundle\Controller\CustomObject\ListController;
+use MauticPlugin\CustomObjectsBundle\Controller\CustomObjectsBaseController;
 use MauticPlugin\CustomObjectsBundle\CustomObjectEvents;
 use MauticPlugin\CustomObjectsBundle\Event\CustomObjectEvent;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
@@ -15,9 +28,10 @@ use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\SessionProviderFactory;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 
-class DeleteController extends CommonController
+class DeleteController extends CustomObjectsBaseController
 {
     /**
      * @var CustomObjectModel
@@ -45,22 +59,43 @@ class DeleteController extends CommonController
     private $eventDispatcher;
 
     public function __construct(
+        // Parent dependencies (CommonController via CustomObjectsBaseController)
+        ManagerRegistry $doctrine,
+        ModelFactory $modelFactory,
+        UserHelper $userHelper,
+        CoreParametersHelper $coreParametersHelper,
+        EventDispatcherInterface $dispatcher,
+        Translator $translator,
+        FlashBag $flashBag,
+        RequestStack $requestStack,
+        ?CorePermissions $security,
+        // Controller-specific dependencies
         CustomObjectModel $customObjectModel,
         SessionProviderFactory $sessionProviderFactory,
-        FlashBag $flashBag,
-        CustomObjectPermissionProvider $permissionProvider,
-        EventDispatcherInterface $eventDispatcher
+        CustomObjectPermissionProvider $permissionProvider
     ) {
+        parent::__construct(
+            $doctrine,
+            $modelFactory,
+            $userHelper,
+            $coreParametersHelper,
+            $dispatcher,
+            $translator,
+            $flashBag,
+            $requestStack,
+            $security
+        );
+        
         $this->customObjectModel      = $customObjectModel;
         $this->sessionProviderFactory = $sessionProviderFactory;
         $this->flashBag               = $flashBag;
         $this->permissionProvider     = $permissionProvider;
-        $this->eventDispatcher        = $eventDispatcher;
+        $this->eventDispatcher        = $dispatcher; // Use parent's dispatcher
     }
 
     public function deleteAction(int $objectId): Response
     {
-        $controller = 'CustomObjectsBundle:CustomObject\List:list';
+        $controller = ListController::class.'::listAction';
         $page       = [
             'page' => $this->sessionProviderFactory->createObjectProvider()->getPage(),
         ];
@@ -95,7 +130,7 @@ class DeleteController extends CommonController
 
         $customObjectEvent = new CustomObjectEvent($customObject);
         $customObjectEvent->setFlashBag($this->flashBag);
-        $this->eventDispatcher->dispatch(CustomObjectEvents::ON_CUSTOM_OBJECT_USER_PRE_DELETE, $customObjectEvent);
+        $this->eventDispatcher->dispatch($customObjectEvent, CustomObjectEvents::ON_CUSTOM_OBJECT_USER_PRE_DELETE);
 
         return $this->forward(
             $controller,

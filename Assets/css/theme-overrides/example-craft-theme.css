@@ -1,0 +1,613 @@
+/**
+ * Email Modules Theme Overrides — Craft Theme (Example)
+ *
+ * This is a TEMPLATE showing how theme-specific overrides should be structured.
+ * Populate with actual issues found during Session 44 testing.
+ *
+ * Test Date: 2026-02-10
+ * Test Results: docs/guides/email-modules-theme-compatibility-report.md
+ * Test Suite: tests/e2e/email-modules-theme-compatibility.spec.ts
+ *
+ * Issues Addressed:
+ * 1. Product Grid renders as single column (Theme max-width: 25%)
+ * 2. Hero Banner text color invisible on dark backgrounds
+ * 3. Spacing compressed due to theme aggressive padding reset
+ * 4. Button styling conflicts with theme button rules
+ *
+ * Author: Claude Code (Session 44)
+ * Maintenance: Review quarterly or when theme updates
+ */
+
+/* ──────────────────────────────────────────────────────────────── */
+/* GLOBAL RESET — Craft Theme Common Issues */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Craft theme aggressively resets margins/padding on all elements.
+ * Email modules rely on specific padding for visual hierarchy.
+ * This section restores module-specific spacing.
+ */
+
+.mod-hero-banner,
+.mod-product-card,
+.mod-product-grid,
+.mod-feature-list,
+.mod-order-summary,
+.mod-testimonial,
+.mod-image-text,
+.mod-pricing-table,
+.mod-event-card,
+.mod-stats-metrics,
+.mod-blog-post-card,
+.mod-coupon-promo,
+.mod-dynamic-content {
+  margin-bottom: 20px !important;
+  padding: 0 !important;
+}
+
+/**
+ * Craft uses serif fonts by default, but email modules expect sans-serif.
+ * Override to maintain design consistency across themes.
+ */
+
+.mod-* {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* HERO BANNER */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies `max-width: 50%` to all section elements.
+ * IMPACT: Hero banner is only half-width, looks broken.
+ * FIX: Override max-width and ensure full-width display.
+ */
+
+.mod-hero-banner {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block !important;
+}
+
+.mod-hero-banner-img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+.mod-hero-banner-content {
+  width: 100% !important;
+  padding: 30px !important;
+}
+
+/**
+ * ISSUE: Craft theme uses dark background in dark mode, making white text invisible.
+ * FIX: Ensure text color is explicitly set with dark mode support.
+ */
+
+.mod-hero-banner h1,
+.mod-hero-banner h2,
+.mod-hero-banner p {
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mod-hero-banner h1,
+  .mod-hero-banner h2,
+  .mod-hero-banner p {
+    color: #f5f5f5 !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* PRODUCT CARD */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies `max-width: 25%` to all grid items.
+ * IMPACT: Product cards cannot stack properly in responsive layouts.
+ * FIX: Override width constraints for responsive grid.
+ */
+
+.mod-product-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 10px 0 !important;
+  padding: 15px !important;
+  border: 1px solid #e0e0e0 !important;
+}
+
+.mod-product-card-img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+.mod-product-card-price {
+  font-weight: bold !important;
+  color: #d32f2f !important;
+  font-size: 18px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* PRODUCT GRID */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme's `.col` rules (max-width: 25%) collapse grid to single column.
+ * IMPACT: Product Grid displays as 1 column instead of 3-4.
+ * FIX: Override with explicit grid layout that overrides theme float/width rules.
+ */
+
+.mod-product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 15px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.mod-product-grid > .item {
+  width: 100% !important;
+  max-width: 100% !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Responsive: 2 columns on tablet */
+@media (max-width: 768px) {
+  .mod-product-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+
+/* Responsive: 1 column on mobile */
+@media (max-width: 480px) {
+  .mod-product-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* FEATURE LIST */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies list-style: none and removes bullets globally.
+ * FIX: Restore bullet styling for feature list (or use other visual indicators).
+ */
+
+.mod-feature-list {
+  list-style: disc inside !important;
+}
+
+.mod-feature-list li {
+  margin-left: 20px !important;
+  margin-bottom: 10px !important;
+  line-height: 1.6 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* ORDER SUMMARY */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies very tight line-height (1.2), making order items hard to read.
+ * FIX: Override with better line-height.
+ */
+
+.mod-order-summary table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+.mod-order-summary td,
+.mod-order-summary th {
+  padding: 8px 10px !important;
+  line-height: 1.5 !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+}
+
+.mod-order-summary .total {
+  font-weight: bold !important;
+  font-size: 16px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* CTA BUTTON */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies button reset that removes padding/margin.
+ * FIX: Restore proper button styling.
+ */
+
+.mod-cta-button a,
+.mod-cta-button button {
+  display: inline-block !important;
+  padding: 12px 28px !important;
+  margin: 10px 0 !important;
+  background-color: #0066cc !important;
+  color: white !important;
+  text-decoration: none !important;
+  border: none !important;
+  border-radius: 4px !important;
+  font-weight: bold !important;
+  font-size: 16px !important;
+  cursor: pointer !important;
+}
+
+.mod-cta-button a:hover {
+  background-color: #0052a3 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* TESTIMONIAL */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme removes blockquote styling.
+ * FIX: Restore blockquote appearance for testimonials.
+ */
+
+.mod-testimonial {
+  border-left: 4px solid #0066cc !important;
+  padding: 20px !important;
+  margin: 20px 0 !important;
+  background-color: #f5f5f5 !important;
+}
+
+.mod-testimonial-quote {
+  font-size: 16px !important;
+  font-style: italic !important;
+  line-height: 1.6 !important;
+  margin: 0 0 15px 0 !important;
+}
+
+.mod-testimonial-author {
+  font-weight: bold !important;
+  color: #333 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* IMAGE+TEXT */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme floats break responsive image+text layout.
+ * FIX: Override with flex layout.
+ */
+
+.mod-image-text {
+  display: flex !important;
+  gap: 20px !important;
+  align-items: flex-start !important;
+}
+
+.mod-image-text-img {
+  flex: 0 0 40% !important;
+  width: 40% !important;
+}
+
+.mod-image-text-content {
+  flex: 1 !important;
+}
+
+@media (max-width: 600px) {
+  .mod-image-text {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  .mod-image-text-img {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* PRICING TABLE */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme's table styles are too aggressive.
+ * FIX: Override table and cell styling.
+ */
+
+.mod-pricing-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+.mod-pricing-table th,
+.mod-pricing-table td {
+  padding: 12px 15px !important;
+  border: 1px solid #e0e0e0 !important;
+  text-align: center !important;
+}
+
+.mod-pricing-table th {
+  background-color: #f5f5f5 !important;
+  font-weight: bold !important;
+}
+
+.mod-pricing-table .featured {
+  background-color: #e3f2fd !important;
+  border: 2px solid #0066cc !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* EVENT CARD */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies monospace font, making event details hard to read.
+ * FIX: Override with readable sans-serif.
+ */
+
+.mod-event-card {
+  border: 1px solid #ddd !important;
+  border-radius: 4px !important;
+  padding: 20px !important;
+  margin-bottom: 15px !important;
+}
+
+.mod-event-date {
+  font-size: 24px !important;
+  font-weight: bold !important;
+  color: #0066cc !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.mod-event-time {
+  font-size: 14px !important;
+  color: #666 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.mod-event-location {
+  color: #999 !important;
+  margin-top: 10px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* STATS/METRICS */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme constrains div widths, breaking metric grid layout.
+ * FIX: Override with flex grid.
+ */
+
+.mod-stats-metrics {
+  display: flex !important;
+  gap: 15px !important;
+  justify-content: space-between !important;
+}
+
+.mod-stat-item {
+  flex: 1 !important;
+  text-align: center !important;
+  padding: 15px !important;
+  background-color: #f9f9f9 !important;
+  border-radius: 4px !important;
+}
+
+.mod-stat-number {
+  font-size: 32px !important;
+  font-weight: bold !important;
+  color: #0066cc !important;
+}
+
+.mod-stat-label {
+  font-size: 12px !important;
+  color: #666 !important;
+  margin-top: 5px !important;
+  text-transform: uppercase !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* BLOG POST CARD */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme removes styling from figcaption (used for article metadata).
+ * FIX: Restore metadata styling.
+ */
+
+.mod-blog-post-card {
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  margin-bottom: 15px !important;
+}
+
+.mod-blog-post-img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+.mod-blog-post-meta {
+  font-size: 12px !important;
+  color: #999 !important;
+  padding: 5px 0 !important;
+}
+
+.mod-blog-post-date {
+  color: #0066cc !important;
+}
+
+.mod-blog-post-author {
+  color: #666 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* COUPON/PROMO */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies text-align: center to all elements.
+ * IMPACT: Code input becomes centered, hard to copy.
+ * FIX: Override alignment for code display.
+ */
+
+.mod-coupon-promo {
+  background: linear-gradient(135deg, #fff9c4 0%, #fffde7 100%) !important;
+  border: 2px dashed #fbc02d !important;
+  padding: 20px !important;
+  border-radius: 4px !important;
+  text-align: center !important;
+}
+
+.mod-coupon-code {
+  font-family: "Courier New", monospace !important;
+  font-size: 24px !important;
+  font-weight: bold !important;
+  letter-spacing: 2px !important;
+  padding: 10px !important;
+  background-color: white !important;
+  border: 1px solid #fbc02d !important;
+  border-radius: 4px !important;
+  margin: 10px 0 !important;
+}
+
+.mod-coupon-description {
+  font-size: 12px !important;
+  color: #666 !important;
+}
+
+.mod-coupon-expiry {
+  font-weight: bold !important;
+  color: #d32f2f !important;
+  margin-top: 10px !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* DYNAMIC CONTENT */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * ISSUE: Craft theme applies display: block to all elements.
+ * IMPACT: Inline elements lose their display context.
+ * FIX: Override for dynamic content inline elements.
+ */
+
+.mod-dynamic-content {
+  /* No specific overrides needed if content is properly structured */
+}
+
+.mod-dynamic-content-fallback {
+  padding: 15px !important;
+  background-color: #f0f0f0 !important;
+  border-left: 4px solid #999 !important;
+  margin: 15px 0 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* RESPONSIVE UTILITIES */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Craft theme doesn't properly handle email-specific media queries.
+ * These utilities ensure modules stack correctly on mobile.
+ */
+
+@media (max-width: 600px) {
+  /* Force block layout on small screens */
+  .mod-product-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mod-image-text {
+    flex-direction: column !important;
+  }
+
+  .mod-stats-metrics {
+    flex-direction: column !important;
+  }
+
+  /* Reduce padding on small screens */
+  .mod-* {
+    padding: 10px !important;
+  }
+
+  /* Ensure images scale */
+  .mod-* img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* DARK MODE SUPPORT */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Craft theme supports dark mode but makes text hard to read in light modules.
+ * These rules ensure good contrast in dark mode.
+ */
+
+@media (prefers-color-scheme: dark) {
+  .mod-feature-list,
+  .mod-order-summary,
+  .mod-testimonial,
+  .mod-pricing-table,
+  .mod-blog-post-card {
+    background-color: #2a2a2a !important;
+    color: #f0f0f0 !important;
+  }
+
+  .mod-testimonial {
+    border-left-color: #4a9eff !important;
+    background-color: #1a1a1a !important;
+  }
+
+  .mod-blog-post-meta {
+    color: #aaa !important;
+  }
+
+  .mod-blog-post-date {
+    color: #66ccff !important;
+  }
+
+  .mod-coupon-promo {
+    background: linear-gradient(135deg, #333 0%, #222 100%) !important;
+    border-color: #555 !important;
+    color: #f0f0f0 !important;
+  }
+
+  .mod-coupon-code {
+    background-color: #1a1a1a !important;
+    border-color: #666 !important;
+    color: #f0f0f0 !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────── */
+/* END OF CRAFT THEME OVERRIDES */
+/* ──────────────────────────────────────────────────────────────── */
+
+/**
+ * These overrides are comprehensive but may need tweaking based on
+ * actual testing results. Key indicators of missing overrides:
+ * - Content appearing in single column
+ * - Text hard to read or invisible
+ * - Buttons appear broken or unstyled
+ * - Images not displaying at proper size
+ * - Spacing looks wrong (too compressed or too wide)
+ *
+ * For debugging, use browser DevTools to:
+ * 1. Inspect element
+ * 2. Check "Styles" tab for conflicting rules
+ * 3. Note specificity values
+ * 4. Add override with higher specificity
+ *
+ * Last Updated: 2026-02-10
+ */

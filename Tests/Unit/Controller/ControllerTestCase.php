@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -11,11 +17,11 @@ use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\CoreBundle\Helper\UserHelper;
 use Mautic\CoreBundle\Model\NotificationModel;
 use Mautic\CoreBundle\Security\Permissions\CorePermissions;
-use Mautic\CoreBundle\Templating\Engine\PhpEngine;
-use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Mautic\CoreBundle\Translation\Translator;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\HeaderBag;
-use Symfony\Component\HttpFoundation\ParameterBag;
+use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +29,6 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpKernel\HttpKernel;
 use Symfony\Component\Routing\Router;
 use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\Translation\TranslatorInterface;
 use Twig\Environment;
 
 /**
@@ -52,7 +57,7 @@ class ControllerTestCase extends \PHPUnit\Framework\TestCase
      */
     protected $userHelper;
 
-    protected function addSymfonyDependencies(Controller $controller): void
+    protected function addSymfonyDependencies(AbstractController $controller): void
     {
         $requestStack = empty($this->requestStack) ? $this->createMock(RequestStack::class) : $this->requestStack;
         $request      = empty($this->request) ? $this->createMock(Request::class) : $this->request;
@@ -61,38 +66,39 @@ class ControllerTestCase extends \PHPUnit\Framework\TestCase
         $this->container   = $this->createMock(ContainerInterface::class);
         $httpKernel        = $this->createMock(HttpKernel::class);
         $response          = $this->createMock(Response::class);
-        $phpEngine         = $this->createMock(PhpEngine::class);
+        $twig              = $this->createMock(Environment::class);
         $modelFactory      = $this->createMock(ModelFactory::class);
         $notificationModel = $this->createMock(NotificationModel::class);
         $security          = $this->createMock(CorePermissions::class);
-        $translator        = $this->createMock(TranslatorInterface::class);
+        $translator        = $this->createMock(Translator::class);
         $this->router      = $this->createMock(RouterInterface::class);
         $this->userHelper  = $this->createMock(UserHelper::class);
 
         $this->container->method('get')->willReturnMap([
             ['request_stack', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $requestStack],
             ['http_kernel', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $httpKernel],
-            ['templating', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $phpEngine],
+            ['twig', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $twig],
             ['mautic.model.factory', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $modelFactory],
             ['session', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $session],
             ['mautic.security', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $security],
             ['router', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $this->router],
             ['mautic.helper.user', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $this->userHelper],
-            ['twig', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $this->createMock(Environment::class)],
+            ['translator', ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $translator],
         ]);
 
-        $phpEngine->method('renderResponse')->willReturn($response);
+        $twig->method('render')->willReturn('<html></html>');
 
         $this->container->method('has')->willReturnMap([
-            ['templating', false], // 'templating' will be removed in Symfony 5
+            ['templating', false], // PhpEngine removed in Mautic 7/Symfony 6
             ['twig', true],
+            ['translator', true],
         ]);
 
         $modelFactory->method('getModel')->willReturnMap([
             ['core.notification', $notificationModel],
         ]);
 
-        $request->query   = new ParameterBag();
+        $request->query   = new InputBag();
         $request->headers = new HeaderBag();
 
         if (method_exists($request, 'method')) { // This is terrible, we should not mock Request at all. Damn you old me!
@@ -106,12 +112,12 @@ class ControllerTestCase extends \PHPUnit\Framework\TestCase
         $controller->setContainer($this->container);
 
         if ($controller instanceof MauticController) {
-            $controller->setRequest($request);
-            $controller->setTranslator($translator);
+            // setRequest() removed in Symfony 6/Mautic 7 - Request injected via RequestStack
+            // setTranslator() removed in Symfony 6/Mautic 7 - Translator injected via container
+            // Translator is now available via $this->container->get('translator')
         }
 
-        if ($controller instanceof CommonController) {
-            $controller->setCoreParametersHelper($this->createMock(CoreParametersHelper::class));
-        }
+        // Note: setCoreParametersHelper() does not exist in Mautic 7
+        // CommonController dependencies are now injected via constructor or accessed from container
     }
 }

@@ -1,14 +1,27 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Model;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Mautic\CoreBundle\Entity\CommonRepository;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\CoreBundle\Helper\DateTimeHelper;
 use Mautic\CoreBundle\Helper\UserHelper;
 use Mautic\CoreBundle\Model\FormModel;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+use Mautic\CoreBundle\Translation\Translator;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomField;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
@@ -29,13 +42,20 @@ class CustomFieldModel extends FormModel
     private $permissionProvider;
 
     public function __construct(
+        EntityManagerInterface $em,
+        CorePermissions $security,
+        EventDispatcherInterface $dispatcher,
+        UrlGeneratorInterface $router,
+        Translator $translator,
+        UserHelper $userHelper,
+        LoggerInterface $logger,
+        CoreParametersHelper $coreParametersHelper,
         CustomFieldRepository $customFieldRepository,
-        CustomFieldPermissionProvider $permissionProvider,
-        UserHelper $userHelper
+        CustomFieldPermissionProvider $permissionProvider
     ) {
+        parent::__construct($em, $security, $dispatcher, $router, $translator, $userHelper, $logger, $coreParametersHelper);
         $this->customFieldRepository = $customFieldRepository;
         $this->permissionProvider    = $permissionProvider;
-        $this->userHelper            = $userHelper;
     }
 
     public function setMetadata(CustomField $entity): CustomField
@@ -140,7 +160,7 @@ class CustomFieldModel extends FormModel
         if (empty($dirtyAlias)) {
             $dirtyAlias = $entity->getName();
         }
-        $cleanAlias = $this->cleanAlias($dirtyAlias, '', false, '-');
+        $cleanAlias = $this->cleanAlias($dirtyAlias, '', 0, '-');
         $entity->setAlias($cleanAlias);
 
         return $entity;

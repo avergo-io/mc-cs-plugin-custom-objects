@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 namespace MauticPlugin\CustomObjectsBundle\Tests\Unit\Serializer;
 

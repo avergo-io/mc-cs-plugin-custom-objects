@@ -1,0 +1,94 @@
+{% set isIndex = tmpl == 'index' ? true : false %}
+{% set tmpl = 'list' %}
+
+{% extends isIndex ? '@MauticCustomObjects/DataFeed/index.html.twig' : '@MauticCore/Default/raw_output.html.twig' %}
+
+{% block _content %}
+{% if items|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped table-bordered" id="data-feeds-table">
+            <thead>
+            <tr>
+                {{ include('@MauticCore/Helper/tableheader.html.twig', {
+                    'sessionVar': sessionVar,
+                    'orderBy': 'df.name',
+                    'text': 'custom.data_feed.name',
+                    'class': 'col-data_feed-name'
+                })|raw }}
+
+                {{ include('@MauticCore/Helper/tableheader.html.twig', {
+                    'sessionVar': sessionVar,
+                    'orderBy': 'df.alias',
+                    'text': 'custom.data_feed.alias',
+                    'class': 'col-data_feed-alias'
+                })|raw }}
+
+                <th>{{ 'custom.data_feed.url'|trans }}</th>
+
+                <th>{{ 'custom.data_feed.refresh_interval'|trans }}</th>
+
+                <th>{{ 'custom.data_feed.last_fetched'|trans }}</th>
+
+                {{ include('@MauticCore/Helper/tableheader.html.twig', {
+                    'sessionVar': sessionVar,
+                    'orderBy': 'df.id',
+                    'text': 'mautic.core.id',
+                    'default': true
+                })|raw }}
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>
+                        <div>
+                            {{ include('@MauticCore/Helper/publishstatus_icon.html.twig', {
+                                'item': item,
+                                'model': 'custom.object'
+                            }) }}
+                            <a href="{{ path('mautic_data_feed_edit', {'feedId': item.id}) }}" data-toggle="ajax">
+                                {{ item.name }}
+                            </a>
+                        </div>
+                    </td>
+                    <td>{{ item.alias }}</td>
+                    <td>
+                        <span title="{{ item.url }}">{{ item.url|length > 50 ? item.url[:50] ~ '...' : item.url }}</span>
+                    </td>
+                    <td>
+                        {% if item.refreshInterval <= 300 %}5 min
+                        {% elseif item.refreshInterval <= 900 %}15 min
+                        {% elseif item.refreshInterval <= 1800 %}30 min
+                        {% elseif item.refreshInterval <= 3600 %}1 hr
+                        {% elseif item.refreshInterval <= 21600 %}6 hr
+                        {% elseif item.refreshInterval <= 43200 %}12 hr
+                        {% else %}24 hr
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.lastFetched %}
+                            {{ item.lastFetched|date('Y-m-d H:i') }}
+                        {% else %}
+                            <em class="text-muted">Never</em>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.id }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-footer">
+        {{ include('@MauticCore/Helper/pagination.html.twig', {
+            'totalItems': count,
+            'page': page,
+            'limit': limit,
+            'baseUrl': path('mautic_data_feed_list'),
+            'sessionVar': sessionVar,
+            'routeBase': 'mautic_data_feed_list'
+        }) }}
+    </div>
+{% else %}
+    {{ include('@MauticCore/Helper/noresults.html.twig', {'tip': 'custom.data_feed.noresults.tip'}) }}
+{% endif %}
+{% endblock %}

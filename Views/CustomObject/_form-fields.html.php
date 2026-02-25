@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -12,7 +18,7 @@ foreach ($form->children['customFields']->getIterator() as $customField):
     $customFieldEntity = $customField->vars['data'];
     if (!in_array($customFieldEntity->getId(), $deletedFields, true)) :
         echo $view->render(
-            "CustomObjectsBundle:CustomObject:Form\\Panel\\{$customFieldEntity->getType()}.html.php",
+            "@MauticCustomObjects/CustomObject/Form/Panel/{$customFieldEntity->getType()}.html.php",
             [
                 'customField'  => $customField,
                 'customObject' => $customObject,

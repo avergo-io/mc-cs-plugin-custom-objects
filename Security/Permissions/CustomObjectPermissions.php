@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -10,11 +16,16 @@ use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CustomObjectPermissions extends AbstractPermissions
 {
     public const NAME = 'custom_objects';
+
+    private const CACHE_KEY = 'custom_objects.permissions.published_objects';
+    private const CACHE_TTL = 60; // 60 seconds
 
     /**
      * @var CustomObjectModel
@@ -32,23 +43,30 @@ class CustomObjectPermissions extends AbstractPermissions
     private $translator;
 
     /**
-     * Cached custom objects.
-     *
-     * @var CustomObject[]
+     * @var CacheInterface
      */
-    private $customObjects = [];
+    private $cache;
+
+    /**
+     * Cached custom objects (in-memory fallback).
+     *
+     * @var CustomObject[]|null
+     */
+    private $customObjects;
 
     public function __construct(
         CoreParametersHelper $coreParametersHelper,
         CustomObjectModel $customObjectModel,
         ConfigProvider $configProvider,
-        TranslatorInterface $translator
+        TranslatorInterface $translator,
+        CacheInterface $cache
     ) {
         parent::__construct($coreParametersHelper->all());
 
         $this->customObjectModel = $customObjectModel;
         $this->configProvider    = $configProvider;
         $this->translator        = $translator;
+        $this->cache             = $cache;
     }
 
     /**
@@ -112,14 +130,22 @@ class CustomObjectPermissions extends AbstractPermissions
     }
 
     /**
-     * Fetches published custom objects once and returns the cached array if fetched already.
+     * Fetches published custom objects with caching.
      *
      * @return CustomObject[]
      */
     private function getCustomObjects(): array
     {
-        if (!$this->customObjects) {
-            $this->customObjects = $this->customObjectModel->getEntities([
+        // In-memory cache check first
+        if (null !== $this->customObjects) {
+            return $this->customObjects;
+        }
+
+        // Use Symfony cache with TTL
+        $this->customObjects = $this->cache->get(self::CACHE_KEY, function (ItemInterface $item) {
+            $item->expiresAfter(self::CACHE_TTL);
+
+            return $this->customObjectModel->getEntities([
                 'ignore_paginator' => true,
                 'filter'           => [
                     'force' => [
@@ -131,8 +157,18 @@ class CustomObjectPermissions extends AbstractPermissions
                     ],
                 ],
             ]);
-        }
+        });
 
         return $this->customObjects;
+    }
+
+    /**
+     * Invalidate the permissions cache.
+     * Call this from CustomObjectPostSaveSubscriber when objects are saved/published.
+     */
+    public function invalidateCache(): void
+    {
+        $this->cache->delete(self::CACHE_KEY);
+        $this->customObjects = null;
     }
 }

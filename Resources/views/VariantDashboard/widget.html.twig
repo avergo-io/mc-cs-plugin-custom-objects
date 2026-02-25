@@ -1,0 +1,163 @@
+{# A/B Testing Dashboard Widget #}
+{% extends '@MauticCore/Default/base.html.twig' %}
+
+{% block content %}
+<div class="variant-dashboard-widget">
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">
+                <i class="ri-flask-line"></i>
+                A/B Testing Dashboard
+            </h3>
+        </div>
+        <div class="panel-body">
+            {% if tests|length == 0 %}
+                <div class="alert alert-info">
+                    <i class="ri-information-line"></i>
+                    No active A/B tests found. Create email variants to start testing.
+                </div>
+            {% else %}
+                {% for test in tests %}
+                    <div class="abtest-item" style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid #eee;">
+                        <div class="abtest-header" style="margin-bottom: 15px;">
+                            <h4 style="margin: 0 0 5px 0;">
+                                <a href="{{ path('mautic_email_action', {objectAction: 'view', objectId: test.id}) }}" target="_blank">
+                                    {{ test.name }}
+                                </a>
+                                {% if test.winner_declared %}
+                                    <span class="label label-success">Winner Declared</span>
+                                {% endif %}
+                            </h4>
+                            <div class="text-muted small">
+                                Started: {{ test.started|date('Y-m-d H:i') }} |
+                                Criteria: {{ test.winner_criteria == 'email.openrate' ? 'Open Rate' : 'Click Rate' }}
+                            </div>
+                        </div>
+
+                        <div class="abtest-variants">
+                            <table class="table table-condensed table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Variant</th>
+                                        <th class="text-center">Sends</th>
+                                        <th class="text-center">Opens</th>
+                                        <th class="text-center">Open Rate</th>
+                                        <th class="text-center">Clicks</th>
+                                        <th class="text-center">Click Rate</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for variant in test.variants %}
+                                        <tr {% if test.winner_declared and variant.id == test.winner_id %}class="success"{% elseif test.statistical is defined and test.statistical.is_significant|default(false) and variant.id == test.statistical.leader_id %}class="info"{% endif %}>
+                                            <td>
+                                                <strong>{{ variant.name }}</strong>
+                                                {% if test.winner_declared and variant.id == test.winner_id %}
+                                                    <span class="label label-success">Winner</span>
+                                                {% elseif test.statistical is defined and test.statistical.is_significant|default(false) and variant.id == test.statistical.leader_id %}
+                                                    <span class="label label-info">Leader</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-center">{{ variant.sends }}</td>
+                                            <td class="text-center">{{ variant.opens }}</td>
+                                            <td class="text-center">
+                                                <strong>{{ variant.open_rate }}%</strong>
+                                            </td>
+                                            <td class="text-center">{{ variant.clicks }}</td>
+                                            <td class="text-center">
+                                                <strong>{{ variant.click_rate }}%</strong>
+                                            </td>
+                                            <td class="text-right">
+                                                {% if variant.sends > 0 %}
+                                                    <div class="progress" style="width: 100px; margin: 0;">
+                                                        <div class="progress-bar {% if test.winner_declared and variant.id == test.winner_id %}progress-bar-success{% else %}progress-bar-info{% endif %}"
+                                                             role="progressbar"
+                                                             style="width: {{ variant.open_rate }}%">
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {% if test.statistical is defined %}
+                            <div class="abtest-statistics" style="margin-top: 10px; padding: 10px; background: #f9f9f9; border-radius: 4px;">
+                                {% if test.statistical.insufficient_data|default(false) %}
+                                    <div class="text-warning">
+                                        <i class="ri-alert-line"></i>
+                                        <strong>Insufficient Data:</strong>
+                                        Need at least {{ test.statistical.min_sample_size }} sends per variant for statistical analysis.
+                                    </div>
+                                {% else %}
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <strong>Statistical Significance:</strong>
+                                        </div>
+                                        <div class="col-md-8">
+                                            {% if test.statistical.is_significant %}
+                                                <span class="label label-success">
+                                                    <i class="ri-check-line"></i>
+                                                    Significant ({{ test.statistical.confidence_level }}% confidence)
+                                                </span>
+                                                <div class="text-muted small" style="margin-top: 5px;">
+                                                    p-value: {{ test.statistical.p_value }} (p < 0.05)
+                                                </div>
+                                            {% else %}
+                                                <span class="label label-warning">
+                                                    <i class="ri-time-line"></i>
+                                                    Not Yet Significant ({{ test.statistical.confidence_level }}% confidence)
+                                                </span>
+                                                <div class="text-muted small" style="margin-top: 5px;">
+                                                    p-value: {{ test.statistical.p_value }} (need p < 0.05 for 95% confidence)
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="row" style="margin-top: 10px;">
+                                        <div class="col-md-12">
+                                            <div class="text-muted small">
+                                                <i class="ri-information-line"></i>
+                                                Statistical significance ensures the difference in performance is real, not due to random chance.
+                                                The winner will be automatically detected when data reaches 95% confidence level.
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        <div class="panel-footer text-right">
+            <small class="text-muted">
+                <i class="ri-refresh-line"></i>
+                Last updated: {{ "now"|date('Y-m-d H:i:s') }}
+            </small>
+        </div>
+    </div>
+</div>
+
+<style>
+.variant-dashboard-widget .progress {
+    height: 20px;
+    margin-bottom: 0;
+}
+
+.variant-dashboard-widget .table > tbody > tr.success {
+    background-color: #dff0d8;
+}
+
+.variant-dashboard-widget .table > tbody > tr.info {
+    background-color: #d9edf7;
+}
+
+.variant-dashboard-widget .label {
+    font-size: 11px;
+    padding: 3px 6px;
+}
+</style>
+{% endblock %}

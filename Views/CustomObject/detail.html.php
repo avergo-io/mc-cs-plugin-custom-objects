@@ -69,7 +69,7 @@ $view['slots']->set(
                             <div class="panel-body box-layout">
                                 <div class="col-md-3 va-m">
                                     <h5 class="text-white dark-md fw-sb mb-xs">
-                                        <span class="fa fa-line-chart"></span>
+                                        <span class="ri-line-chart-line"></span>
                                         <?php echo $view['translator']->trans('custom.item.links.in.time'); ?>
                                     </h5>
                                 </div>
@@ -117,8 +117,8 @@ $view['slots']->set(
                                 <div class="col-md-1 va-m">
                                     <?php $requiredTitle = $field->isRequired() ? 'mautic.core.required'
                                         : 'mautic.core.not_required'; ?>
-                                    <h3><span class="fa fa-<?php echo $field->isRequired() ? 'check'
-                                            : 'times'; ?> text-white dark-xs" data-toggle="tooltip"
+                                    <h3><span class="<?php echo $field->isRequired() ? 'ri-check-line'
+                                            : 'ri-close-line'; ?> text-white dark-xs" data-toggle="tooltip"
                                               data-placement="left"
                                               title="<?php echo $view['translator']->trans($requiredTitle); ?>"></span>
                                     </h3>

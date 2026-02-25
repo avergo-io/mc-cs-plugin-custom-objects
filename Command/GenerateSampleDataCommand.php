@@ -1,14 +1,21 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Command;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\DBALException;
-use Doctrine\ORM\EntityManager;
+use Doctrine\DBAL\Exception as DBALException;
+use Doctrine\ORM\EntityManagerInterface;
 use MauticPlugin\CustomObjectsBundle\Helper\RandomHelper;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -16,32 +23,20 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-class GenerateSampleDataCommand extends ContainerAwareCommand
+#[AsCommand(
+    name: 'mautic:customobjects:generatesampledata',
+    description: 'Creates specified amount of custom items with random links to contacts, random names and random custom field values.'
+)]
+class GenerateSampleDataCommand extends Command
 {
-    /**
-     * @var EntityManager
-     */
-    private $entityManager;
-
-    /**
-     * @var RandomHelper
-     */
-    private $randomHelper;
-
-    /**
-     * @var Connection
-     */
-    private $connection;
+    private Connection $connection;
 
     public function __construct(
-        EntityManager $entityManager,
-        RandomHelper $randomHelper
+        private readonly EntityManagerInterface $entityManager,
+        private readonly RandomHelper $randomHelper
     ) {
         parent::__construct();
-
-        $this->entityManager     = $entityManager;
-        $this->randomHelper      = $randomHelper;
-        $this->connection        = $entityManager->getConnection();
+        $this->connection = $entityManager->getConnection();
     }
 
     /**
@@ -49,25 +44,20 @@ class GenerateSampleDataCommand extends ContainerAwareCommand
      */
     protected function configure(): void
     {
-        $this->setName('mautic:customobjects:generatesampledata')
-            ->setDescription('Creates specified amount of custom items with random links to contacts, random names and random custom field values.')
-            ->addOption(
-                '--limit',
-                '-l',
-                InputOption::VALUE_OPTIONAL,
-                'How many custom items to create. Defaults to 10'
-            )
-            ->addOption(
-                '--force',
-                '-f',
-                InputOption::VALUE_OPTIONAL,
-                'Without confirmation. Use --force=1'
-            );
-
-        parent::configure();
+        $this->addOption(
+            '--limit',
+            '-l',
+            InputOption::VALUE_OPTIONAL,
+            'How many custom items to create. Defaults to 10'
+        )->addOption(
+            '--force',
+            '-f',
+            InputOption::VALUE_OPTIONAL,
+            'Without confirmation. Use --force=1'
+        );
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io       = new SymfonyStyle($input, $output);
         $enquirer = $this->getHelper('question');
@@ -152,11 +142,8 @@ class GenerateSampleDataCommand extends ContainerAwareCommand
 
     private function cleanupDB(): void
     {
-        $query = 'delete from '.MAUTIC_TABLE_PREFIX.'leads where 1';
-        $this->connection->query($query);
-
-        $query = 'delete from '.MAUTIC_TABLE_PREFIX.'custom_object where 1';
-        $this->connection->query($query);
+        $this->connection->executeStatement('DELETE FROM '.MAUTIC_TABLE_PREFIX.'leads WHERE 1');
+        $this->connection->executeStatement('DELETE FROM '.MAUTIC_TABLE_PREFIX.'custom_object WHERE 1');
     }
 
     private function generateContact(int $coProductId, int $cfPriceId, int $coOrderId, int $priceLimit): void
@@ -248,12 +235,9 @@ class GenerateSampleDataCommand extends ContainerAwareCommand
             )
         );
 
-        $query = "
-            INSERT INTO `$table` ($columnNames)
-            VALUES ($values)
-        ";
+        $query = "INSERT INTO `$table` ($columnNames) VALUES ($values)";
 
-        $this->connection->query($query);
+        $this->connection->executeStatement($query);
 
         return (int) $this->connection->lastInsertId();
     }

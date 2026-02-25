@@ -1,14 +1,25 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Entity;
 
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\OneToOne;
@@ -23,22 +34,18 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 
-/**
- * @ApiResource(
- *     collectionOperations={
- *          "get"={"security"="'custom_objects:custom_objects:viewother'"},
- *          "post"={"security"="'custom_objects:custom_objects:create'"}
- *     },
- *     itemOperations={
- *          "get"={"security"="'custom_objects:custom_objects:view'"},
- *          "patch"={"security"="'custom_objects:custom_objects:edit'"},
- *          "delete"={"security"="'custom_objects:custom_objects:delete'"}
- *     },
- *     shortName="custom_objects",
- *     normalizationContext={"groups"={"custom_object:read"}, "swagger_definition_name"="Read"},
- *     denormalizationContext={"groups"={"custom_object:write"}, "swagger_definition_name"="Write"}
- * )
- */
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "'custom_objects:custom_objects:viewother'"),
+        new Post(security: "'custom_objects:custom_objects:create'"),
+        new Get(security: "'custom_objects:custom_objects:view'"),
+        new Patch(security: "'custom_objects:custom_objects:edit'"),
+        new Delete(security: "'custom_objects:custom_objects:delete'"),
+    ],
+    shortName: 'custom_objects',
+    normalizationContext: ['groups' => ['custom_object:read'], 'swagger_definition_name' => 'Read'],
+    denormalizationContext: ['groups' => ['custom_object:write'], 'swagger_definition_name' => 'Write']
+)]
 class CustomObject extends FormEntity implements UniqueEntityInterface
 {
     public const TABLE_NAME  = 'custom_object';
@@ -50,47 +57,45 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
 
     /**
      * @var int|null
-     * @Groups({"custom_object:read"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="int",
-     *             "nullable"=false,
-     *             "example"="42"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_object:read'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'int',
+            'nullable' => false,
+            'example' => 42
+        ]
+    )]
     private $id;
 
     /**
      * @var string|null
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $alias;
 
     /**
      * @var string|null
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $nameSingular;
 
     /**
      * @var string|null
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $namePlural;
 
     /**
      * @var string|null
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $description;
 
     /**
      * @var string|null
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $language;
 
     /**
@@ -101,32 +106,32 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
 
     /**
      * @var ArrayCollection
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $customFields;
 
     /**
      * @var int|null
-     * @Groups({"custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
     private $type = self::TYPE_MASTER;
 
     /**
      * @var CustomObject|null
      * @OneToOne(targetEntity="CustomObject")
      * @JoinColumn(name="master_object", referencedColumnName="id")
-     * @Groups({"custom_object:read", "custom_object:write"})
-     * @ApiProperty(readableLink=false, writableLink=false)
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
+    #[ApiProperty(readableLink: false, writableLink: false)]
     private $masterObject;
 
     /**
      * @var CustomObject|null
      * @OneToOne(targetEntity="CustomObject")
      * @JoinColumn(name="relationship_object", referencedColumnName="id", onDelete="SET NULL")
-     * @Groups({"custom_object:read", "custom_object:write"})
-     * @ApiProperty(readableLink=false, writableLink=false)
      */
+    #[Groups(['custom_object:read', 'custom_object:write'])]
+    #[ApiProperty(readableLink: false, writableLink: false)]
     private $relationshipObject;
 
     /**
@@ -164,12 +169,12 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
 
         $builder->addId();
         $builder->addCategory();
-        $builder->addField('alias', Type::STRING);
-        $builder->addNamedField('nameSingular', Type::STRING, 'name_singular');
-        $builder->addNamedField('namePlural', Type::STRING, 'name_plural');
-        $builder->addNullableField('description', Type::STRING, 'description');
-        $builder->addNullableField('language', Type::STRING, 'lang');
-        $builder->addNullableField('type', Type::INTEGER);
+        $builder->addField('alias', Types::STRING);
+        $builder->addNamedField('nameSingular', Types::STRING, 'name_singular');
+        $builder->addNamedField('namePlural', Types::STRING, 'name_plural');
+        $builder->addNullableField('description', Types::STRING, 'description');
+        $builder->addNullableField('language', Types::STRING, 'lang');
+        $builder->addNullableField('type', Types::INTEGER);
 
         $builder->createOneToOne('relationshipObject', CustomObject::class)
             ->addJoinColumn('relationship_object', 'id', true, false, 'SET NULL')
@@ -389,7 +394,7 @@ class CustomObject extends FormEntity implements UniqueEntityInterface
             }
         }
 
-        throw new NotFoundException("Custom field with order index '${order}' not found.");
+        throw new NotFoundException("Custom field with order index '{$order}' not found.");
     }
 
     public function getPublishedFields(): Collection

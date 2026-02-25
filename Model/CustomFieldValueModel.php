@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -189,12 +195,10 @@ class CustomFieldValueModel
             return new ArrayCollection();
         }
 
-        $query     = implode(' UNION ALL ', $queries->toArray());
-        $statement = $this->entityManager->getConnection()->prepare($query);
+        $query  = implode(' UNION ALL ', $queries->toArray());
+        $result = $this->entityManager->getConnection()->executeQuery($query);
 
-        $statement->execute();
-
-        return new ArrayCollection($statement->fetchAll());
+        return new ArrayCollection($result->fetchAllAssociative());
     }
 
     private function buildQueriesForUnion(CustomItem $customItem, Collection $customFields): Collection
@@ -288,7 +292,7 @@ class CustomFieldValueModel
             $types[$table]  = Connection::PARAM_INT_ARRAY;
         }
 
-        return $this->entityManager->getConnection()->fetchAll(implode(' UNION ALL ', $queries), $params, $types);
+        return $this->entityManager->getConnection()->fetchAllAssociative(implode(' UNION ALL ', $queries), $params, $types);
     }
 
     /**

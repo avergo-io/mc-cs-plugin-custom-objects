@@ -1,0 +1,37 @@
+default:
+    suites:
+        custom_objects:
+            paths:
+                - '%paths.base%/features/custom_objects'
+            contexts:
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\CustomObjectContext
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\PermissionContext
+        custom_items:
+            paths:
+                - '%paths.base%/features/custom_items'
+            contexts:
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\CustomItemContext
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\ImportContext
+        email_designer:
+            paths:
+                - '%paths.base%/features/email_designer'
+            contexts:
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\EmailDesignerContext
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\TokenContext
+        system_admin:
+            paths:
+                - '%paths.base%/features/system_admin'
+            contexts:
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\PermissionContext
+                - MauticPlugin\CustomObjectsBundle\Tests\Acceptance\Context\AuditContext
+
+    extensions:
+        Behat\MinkExtension:
+            base_url: 'http://localhost:8000'
+            sessions:
+                default:
+                    symfony: ~
+        Behat\Symfony2Extension:
+            kernel:
+                bootstrap: features/bootstrap/bootstrap.php
+                class: AppKernel

@@ -1,19 +1,31 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Model;
 
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Mautic\CoreBundle\Entity\CommonRepository;
 use Mautic\CoreBundle\Helper\Chart\ChartQuery;
 use Mautic\CoreBundle\Helper\Chart\LineChart;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\CoreBundle\Helper\DateTimeHelper;
 use Mautic\CoreBundle\Helper\UserHelper;
 use Mautic\CoreBundle\Model\FormModel;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+use Mautic\CoreBundle\Translation\Translator;
 use Mautic\LeadBundle\Model\ListModel;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use MauticPlugin\CustomObjectsBundle\CustomObjectEvents;
 use MauticPlugin\CustomObjectsBundle\DTO\TableConfig;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
@@ -53,20 +65,24 @@ class CustomObjectModel extends FormModel
     private $listModel;
 
     public function __construct(
-        EntityManager $entityManager,
+        EntityManagerInterface $em,
+        CorePermissions $security,
+        EventDispatcherInterface $dispatcher,
+        UrlGeneratorInterface $router,
+        Translator $translator,
+        UserHelper $userHelper,
+        LoggerInterface $logger,
+        CoreParametersHelper $coreParametersHelper,
         CustomObjectRepository $customObjectRepository,
         CustomObjectPermissionProvider $permissionProvider,
-        UserHelper $userHelper,
         CustomFieldModel $customFieldModel,
-        EventDispatcherInterface $dispatcher,
         ListModel $listModel
     ) {
-        $this->entityManager          = $entityManager;
+        parent::__construct($em, $security, $dispatcher, $router, $translator, $userHelper, $logger, $coreParametersHelper);
+        $this->entityManager          = $em;
         $this->customObjectRepository = $customObjectRepository;
         $this->permissionProvider     = $permissionProvider;
-        $this->userHelper             = $userHelper;
         $this->customFieldModel       = $customFieldModel;
-        $this->dispatcher             = $dispatcher;
         $this->listModel              = $listModel;
     }
 
@@ -97,12 +113,12 @@ class CustomObjectModel extends FormModel
 
         $this->setCustomFieldsMetadata($customObject);
 
-        $this->dispatcher->dispatch(CustomObjectEvents::ON_CUSTOM_OBJECT_PRE_SAVE, $event);
+        $this->dispatcher->dispatch($event, CustomObjectEvents::ON_CUSTOM_OBJECT_PRE_SAVE);
 
         $this->entityManager->persist($customObject);
         $this->entityManager->flush();
 
-        $this->dispatcher->dispatch(CustomObjectEvents::ON_CUSTOM_OBJECT_POST_SAVE, $event);
+        $this->dispatcher->dispatch($event, CustomObjectEvents::ON_CUSTOM_OBJECT_POST_SAVE);
 
         return $customObject;
     }
@@ -112,14 +128,14 @@ class CustomObjectModel extends FormModel
         // Take note of ID before doctrine wipes it out
         $id    = $customObject->getId();
         $event = new CustomObjectEvent($customObject);
-        $this->dispatcher->dispatch(CustomObjectEvents::ON_CUSTOM_OBJECT_PRE_DELETE, $event);
+        $this->dispatcher->dispatch($event, CustomObjectEvents::ON_CUSTOM_OBJECT_PRE_DELETE);
 
         $this->entityManager->remove($customObject);
         $this->entityManager->flush();
 
         // Set the id for use in events
         $customObject->deletedId = $id;
-        $this->dispatcher->dispatch(CustomObjectEvents::ON_CUSTOM_OBJECT_POST_DELETE, $event);
+        $this->dispatcher->dispatch($event, CustomObjectEvents::ON_CUSTOM_OBJECT_POST_DELETE);
     }
 
     /**
@@ -271,7 +287,7 @@ class CustomObjectModel extends FormModel
         if (empty($dirtyAlias)) {
             $dirtyAlias = $entity->getName();
         }
-        $cleanAlias = $this->cleanAlias($dirtyAlias, '', false, '-');
+        $cleanAlias = $this->cleanAlias($dirtyAlias, '', 0, '-');
         $entity->setAlias($cleanAlias);
 
         return $entity;

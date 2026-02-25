@@ -6,7 +6,7 @@
     xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/8.5/phpunit.xsd"
     colors                      = "true"
     failOnWarning               = "true"
-    bootstrap                   = "autoload.php" >
+    bootstrap                   = "phpunit-bootstrap.php" >
 
     <testsuites>
         <testsuite name="unit">
@@ -15,16 +15,43 @@
         <testsuite name="functional">
             <directory>Tests/Functional</directory>
         </testsuite>
+        <testsuite name="integration">
+            <directory>Tests/Integration</directory>
+        </testsuite>
+        <testsuite name="performance">
+            <directory>Tests/Performance</directory>
+        </testsuite>
+        <testsuite name="scalability">
+            <directory>Tests/Scalability</directory>
+        </testsuite>
+        <testsuite name="chaos">
+            <directory>Tests/Chaos</directory>
+        </testsuite>
+        <testsuite name="security">
+            <directory>Tests/Security</directory>
+        </testsuite>
+        <testsuite name="smoke">
+            <directory>Tests/Smoke</directory>
+        </testsuite>
         <testsuite name="all">
             <directory>Tests/Unit</directory>
             <directory>Tests/Functional</directory>
+            <directory>Tests/Integration</directory>
+            <directory>Tests/Performance</directory>
+            <directory>Tests/Scalability</directory>
+            <directory>Tests/Chaos</directory>
+            <directory>Tests/Security</directory>
+            <directory>Tests/Smoke</directory>
         </testsuite>
     </testsuites>
 
     <php>
-    <env name="SYMFONY_DEPRECATIONS_HELPER" value="disabled"/>
+    <env name="SYMFONY_DEPRECATIONS_HELPER" value="weak"/>
     <env name="KERNEL_CLASS" value="AppKernel" />
     <env name="APP_ENV" value="test" force="true"/>
+    <env name="PROFILER_ENABLED" value="0"/>
+    <env name="WEB_PROFILER_ENABLED" value="false"/>
+    <server name="MAUTIC_TABLE_PREFIX" value=""/>
     <const name="IS_PHPUNIT" value="true"/>
     <const name="MAUTIC_ENV" value="test"/>
     <server name="APP_DEBUG" value="0"/>
@@ -45,9 +72,13 @@
         </whitelist>
     </filter>
 
+    <!-- Listeners removed - not available in standalone test environment -->
+    <!-- These would be available when plugin is installed in full Mautic context -->
+    <!--
     <listeners>
         <listener class="\Symfony\Bridge\PhpUnit\SymfonyTestsListener" />
         <listener class="\Mautic\CoreBundle\Test\Listeners\CleanupListener" />
     </listeners>
+    -->
 
 </phpunit>

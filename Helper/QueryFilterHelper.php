@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -13,6 +19,7 @@ use Mautic\LeadBundle\Segment\RandomParameterName;
 use MauticPlugin\CustomObjectsBundle\Exception\InvalidArgumentException;
 use MauticPlugin\CustomObjectsBundle\Repository\DbalQueryTrait;
 use MauticPlugin\CustomObjectsBundle\Segment\Query\UnionQueryContainer;
+use MauticPlugin\CustomObjectsBundle\Service\QueryPerformanceLogger;
 
 class QueryFilterHelper
 {
@@ -29,15 +36,18 @@ class QueryFilterHelper
     private $queryFilterFactory;
 
     private RandomParameterName $randomParameterNameService;
+    private ?QueryPerformanceLogger $performanceLogger;
 
     public function __construct(
         EntityManager $entityManager,
         QueryFilterFactory $queryFilterFactory,
-        RandomParameterName $randomParameterNameService
+        RandomParameterName $randomParameterNameService,
+        ?QueryPerformanceLogger $performanceLogger = null
     ) {
         $this->entityManager              = $entityManager;
         $this->queryFilterFactory         = $queryFilterFactory;
         $this->randomParameterNameService = $randomParameterNameService;
+        $this->performanceLogger          = $performanceLogger;
     }
 
     public function createValueQuery(
@@ -215,13 +225,13 @@ class QueryFilterHelper
             case 'multiselect':
                 $expression     = $customQuery->expr()->in(
                     $tableAlias.'_value.value',
-                    ":${valueParameter}"
+                    ":{`$1}"
                 );
 
                 break;
             case 'neq':
                 $expression     = $customQuery->expr()->orX(
-                    $customQuery->expr()->neq($tableAlias.'_value.value', ":${valueParameter}"),
+                    $customQuery->expr()->neq($tableAlias.'_value.value', ":{`$1}"),
                     $customQuery->expr()->isNull($tableAlias.'_value.value')
                 );
 
@@ -233,7 +243,7 @@ class QueryFilterHelper
             case 'notLike':
                 $expression = $customQuery->expr()->orX(
                     $customQuery->expr()->isNull($tableAlias.'_value.value'),
-                    $customQuery->expr()->like($tableAlias.'_value.value', ":${valueParameter}")
+                    $customQuery->expr()->like($tableAlias.'_value.value', ":{`$1}")
                 );
 
                 break;
@@ -253,7 +263,7 @@ class QueryFilterHelper
             default:
                 $expression     = $customQuery->expr()->{$operator}(
                     $tableAlias.'_value.value',
-                    ":${valueParameter}"
+                    ":{`$1}"
                 );
         }
 
@@ -290,13 +300,13 @@ class QueryFilterHelper
             case 'in':
                 $expression     = $customQuery->expr()->in(
                     $tableAlias.'_item.name',
-                    ":${valueParameter}"
+                    ":{`$1}"
                 );
 
                 break;
             case 'neq':
                 $expression     = $customQuery->expr()->orX(
-                    $customQuery->expr()->eq($tableAlias.'_item.name', ":${valueParameter}"),
+                    $customQuery->expr()->eq($tableAlias.'_item.name', ":{`$1}"),
                     $customQuery->expr()->isNull($tableAlias.'_item.name')
                 );
 
@@ -304,14 +314,14 @@ class QueryFilterHelper
             case 'notLike':
                 $expression = $customQuery->expr()->orX(
                     $customQuery->expr()->isNull($tableAlias.'_item.name'),
-                    $customQuery->expr()->like($tableAlias.'_item.name', ":${valueParameter}")
+                    $customQuery->expr()->like($tableAlias.'_item.name', ":{`$1}")
                 );
 
                 break;
             default:
                 $expression     = $customQuery->expr()->{$operator}(
                     $tableAlias.'_item.name',
-                    ":${valueParameter}"
+                    ":{`$1}"
                 );
         }
 
@@ -351,6 +361,30 @@ class QueryFilterHelper
     }
 
     public function createMergeFilterQuery(
+        ContactSegmentFilter $segmentFilter,
+        string $leadsTableAlias
+    ): SegmentQueryBuilder {
+        $queryId = 'segment_merge_' . uniqid();
+        
+        // PERF-004: Enhanced query analysis logging
+        $mergedProperties = $segmentFilter->contactSegmentFilterCrate->getMergedProperty();
+        $filterCount = count($mergedProperties);
+        
+        if ($this->performanceLogger) {
+            return $this->performanceLogger->logQuery($queryId, function () use ($segmentFilter, $leadsTableAlias) {
+                return $this->executeCreateMergeFilterQuery($segmentFilter, $leadsTableAlias);
+            }, [
+                'filter_type' => 'merged',
+                'segment_filter' => $segmentFilter->getField(),
+                'merge_filter_count' => $filterCount,
+                'optimization_opportunity' => $filterCount > 3 ? 'high' : 'low',
+            ]);
+        }
+        
+        return $this->executeCreateMergeFilterQuery($segmentFilter, $leadsTableAlias);
+    }
+
+    private function executeCreateMergeFilterQuery(
         ContactSegmentFilter $segmentFilter,
         string $leadsTableAlias
     ): SegmentQueryBuilder {

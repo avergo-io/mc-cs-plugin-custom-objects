@@ -1,11 +1,26 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Controller\CustomItem;
 
+use Doctrine\Persistence\ManagerRegistry;
 use Mautic\CoreBundle\Controller\AbstractFormController;
+use Mautic\CoreBundle\Factory\ModelFactory;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use Mautic\CoreBundle\Helper\UserHelper;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
 use Mautic\CoreBundle\Service\FlashBag;
+use Mautic\CoreBundle\Translation\Translator;
+use MauticPlugin\CustomObjectsBundle\Controller\CustomItem\FormController;
+use MauticPlugin\CustomObjectsBundle\Controller\CustomItem\ViewController;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
@@ -63,18 +78,26 @@ class SaveController extends AbstractFormController
     private $lockFlashMessageHelper;
 
     public function __construct(
-        RequestStack $requestStack,
-        FormFactoryInterface $formFactory,
+        ManagerRegistry $doctrine,
+        ModelFactory $modelFactory,
+        UserHelper $userHelper,
+        CoreParametersHelper $coreParametersHelper,
+        EventDispatcherInterface $dispatcher,
+        Translator $translator,
         FlashBag $flashBag,
+        RequestStack $requestStack,
+        ?CorePermissions $security,
+        FormFactoryInterface $formFactory,
         CustomItemModel $customItemModel,
         CustomObjectModel $customObjectModel,
         CustomItemPermissionProvider $permissionProvider,
         CustomItemRouteProvider $routeProvider,
         LockFlashMessageHelper $lockFlashMessageHelper
     ) {
+        parent::__construct($doctrine, $modelFactory, $userHelper, $coreParametersHelper, $dispatcher, $translator, $flashBag, $requestStack, $security);
         $this->requestStack           = $requestStack;
-        $this->formFactory            = $formFactory;
         $this->flashBag               = $flashBag;
+        $this->formFactory            = $formFactory;
         $this->customItemModel        = $customItemModel;
         $this->customObjectModel      = $customObjectModel;
         $this->permissionProvider     = $permissionProvider;
@@ -85,7 +108,7 @@ class SaveController extends AbstractFormController
     public function saveAction(int $objectId, ?int $itemId = null): Response
     {
         $request        = $this->requestStack->getCurrentRequest();
-        $customItemData = $request->request->get('custom_item');
+        $customItemData = $request->request->all('custom_item');
         $contactId      = intval($customItemData['contact_id'] ?? 0);
 
         try {
@@ -156,8 +179,8 @@ class SaveController extends AbstractFormController
             );
 
             $saveClicked = $form->get('buttons')->get('save')->isClicked();
-            $detailView  = 'CustomObjectsBundle:CustomItem\View:view';
-            $formView    = 'CustomObjectsBundle:CustomItem\Form:edit';
+            $detailView  = ViewController::class.'::viewAction';
+            $formView    = FormController::class.'::editAction';
 
             $pathParameters = [
                 'objectId' => $objectId,
@@ -178,7 +201,7 @@ class SaveController extends AbstractFormController
                     return $this->redirectToRoute('mautic_contact_action', ['objectAction' => 'view', 'objectId' => $contactId]);
                 }
 
-                $formView                    = 'CustomObjectsBundle:CustomItem\Form:editWithRedirectToContact';
+                $formView                    = FormController::class.'::editWithRedirectToContactAction';
                 $pathParameters['contactId'] = $contactId;
             }
 
@@ -203,7 +226,7 @@ class SaveController extends AbstractFormController
                     'form'         => $form->createView(),
                     'tmpl'         => $request->isXmlHttpRequest() ? $request->get('tmpl', 'index') : 'index',
                 ],
-                'contentTemplate' => 'CustomObjectsBundle:CustomItem:form.html.php',
+                'contentTemplate' => '@MauticCustomObjects/CustomItem/form.html.twig',
                 'passthroughVars' => [
                     'mauticContent' => 'customItem',
                     'route'         => $route,

@@ -30,7 +30,7 @@ final class CustomItemPostDeleteSubscriber implements EventSubscriberInterface
         $this->customItemXrefContactRepository    = $customItemXrefContactRepository;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             CustomItemEvents::ON_CUSTOM_ITEM_POST_DELETE => 'onPostDelete',

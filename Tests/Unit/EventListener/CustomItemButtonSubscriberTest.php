@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -15,7 +21,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CustomItemButtonSubscriberTest extends TestCase
 {
@@ -122,7 +128,7 @@ class CustomItemButtonSubscriberTest extends TestCase
                     'data-toggle' => '',
                 ],
                 'btnText'   => 'translated string',
-                'iconClass' => 'fa fa-unlink',
+                'iconClass' => 'ri-link-unlink',
                 'priority'  => 500,
             ]);
 
@@ -227,42 +233,42 @@ class CustomItemButtonSubscriberTest extends TestCase
                     'data-cancel-callback'  => 'dismissConfirmation',
                 ],
                 'btnText'   => 'mautic.core.form.delete',
-                'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+                'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
                 'priority'  => 0,
             ]], [[
                 'attr' => [
                     'href' => 'generated/clone/route',
                 ],
                 'btnText'   => 'mautic.core.form.clone',
-                'iconClass' => 'fa fa-copy',
+                'iconClass' => 'ri-file-copy-line',
                 'priority'  => 300,
             ]], [[
                 'attr' => [
                     'href' => 'generated/edit/route',
                 ],
                 'btnText'   => 'mautic.core.form.edit',
-                'iconClass' => 'fa fa-pencil-square-o',
+                'iconClass' => 'ri-edit-line',
                 'priority'  => 500,
             ]], [[
                 'attr' => [
                     'href' => 'generated/new/route',
                 ],
                 'btnText'   => 'mautic.core.form.new',
-                'iconClass' => 'fa fa-plus',
+                'iconClass' => 'ri-add-line',
                 'priority'  => 500,
             ]], [[
                 'attr' => [
                     'href' => 'generated/new/import/route',
                 ],
                 'btnText'   => 'mautic.lead.import',
-                'iconClass' => 'fa fa-upload',
+                'iconClass' => 'ri-upload-line',
                 'priority'  => 350,
             ]], [[
                 'attr' => [
                     'href' => 'generated/list/import/route',
                 ],
                 'btnText'   => 'mautic.lead.lead.import.index',
-                'iconClass' => 'fa fa-history',
+                'iconClass' => 'ri-history-line',
                 'priority'  => 300,
             ]], [[
                 'attr' => [
@@ -270,7 +276,7 @@ class CustomItemButtonSubscriberTest extends TestCase
                     'data-method' => 'POST',
                 ],
                 'btnText'   => 'custom.item.export',
-                'iconClass' => 'fa fa-file-text-o',
+                'iconClass' => 'ri-file-text-line',
                 'priority'  => 250,
             ]], [[
                 'confirm' => [
@@ -279,7 +285,7 @@ class CustomItemButtonSubscriberTest extends TestCase
                     'template'      => 'batchdelete',
                 ],
                 'btnText'   => 'mautic.core.form.delete',
-                'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+                'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
                 'priority'  => 0,
             ]]);
 
@@ -412,28 +418,28 @@ class CustomItemButtonSubscriberTest extends TestCase
                     'data-cancel-callback'  => 'dismissConfirmation',
                 ],
                 'btnText'   => 'mautic.core.form.delete',
-                'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+                'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
                 'priority'  => 0,
             ]], [[
                 'attr' => [
                     'href' => 'generated/clone/route',
                 ],
                 'btnText'   => 'mautic.core.form.clone',
-                'iconClass' => 'fa fa-copy',
+                'iconClass' => 'ri-file-copy-line',
                 'priority'  => 300,
             ]], [[
                 'attr' => [
                     'href' => 'generated/edit/route',
                 ],
                 'btnText'   => 'mautic.core.form.edit',
-                'iconClass' => 'fa fa-pencil-square-o',
+                'iconClass' => 'ri-edit-line',
                 'priority'  => 500,
             ]], [[
                 'attr' => [
                     'href' => 'generated/list/route',
                 ],
                 'btnText'   => 'mautic.core.form.close',
-                'iconClass' => 'fa fa-fw fa-remove',
+                'iconClass' => 'ri-close-line ri-fw',
                 'priority'  => 400,
             ]]);
 

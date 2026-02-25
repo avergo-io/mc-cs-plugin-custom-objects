@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -20,7 +26,7 @@ declare(strict_types=1);
         <div class="col-md-9 text-right">
             <a href="<?php echo $linkRoute; ?>" class="btn btn-default" data-toggle="ajaxmodal" data-target="#customItemLookupModal" data-header="<?php echo $linkHeader; ?>">
                 <span>
-                    <i class="fa fa-link"></i>
+                    <i class="ri-link"></i>
                     <span class="hidden-xs hidden-sm">
                         <?php echo $view['translator']->trans('custom.item.link.existing'); ?>
                     </span>
@@ -28,7 +34,7 @@ declare(strict_types=1);
             </a>
             <a href="<?php echo $newRoute; ?>" class="btn btn-default" data-toggle="ajax">
                 <span>
-                    <i class="fa fa-plus"></i>
+                    <i class="ri-add-line"></i>
                     <span class="hidden-xs hidden-sm">
                         <?php echo $view['translator']->trans('custom.item.link.new'); ?>
                     </span>

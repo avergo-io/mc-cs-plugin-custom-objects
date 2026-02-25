@@ -1,0 +1,27 @@
+{% extends '@MauticCore/Default/content.html.twig' %}
+
+{% set mauticContent = 'dataFeed' %}
+
+{% block headerTitle %}{{ 'custom.data_feed.title'|trans }}{% endblock %}
+
+{% block actions %}
+    <div class="std-toolbar btn-group">
+        <a href="{{ path('mautic_data_feed_new') }}" class="btn btn-primary" data-toggle="ajax">
+            <i class="ri-add-line"></i>
+            <span class="hidden-xs hidden-sm">{{ 'mautic.core.form.new'|trans }}</span>
+        </a>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="panel panel-default bdr-t-wdh-0 mb-0">
+    {{ include('@MauticCore/Helper/list_toolbar.html.twig', {
+        'searchValue': searchValue|default(''),
+        'searchHelp': 'custom.data_feed.title'|trans,
+        'action': path('mautic_data_feed_list')
+    }) }}
+    <div class="page-list">
+        {% block _content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

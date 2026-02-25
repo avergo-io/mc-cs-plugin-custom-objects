@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -6,9 +12,16 @@ namespace MauticPlugin\CustomObjectsBundle\Model;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\ORM\EntityManagerInterface;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
 use Mautic\CoreBundle\Helper\ExportHelper;
+use Mautic\CoreBundle\Helper\UserHelper;
 use Mautic\CoreBundle\Model\AbstractCommonModel;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+use Mautic\CoreBundle\Translation\Translator;
 use Mautic\EmailBundle\Helper\MailHelper;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use MauticPlugin\CustomObjectsBundle\CustomItemEvents;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomField;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
@@ -21,6 +34,7 @@ use MauticPlugin\CustomObjectsBundle\Repository\CustomItemXrefContactRepository;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
+
 
 class CustomItemExportSchedulerModel extends AbstractCommonModel
 {
@@ -40,26 +54,31 @@ class CustomItemExportSchedulerModel extends AbstractCommonModel
 
     private CustomItemRepository $customItemRepository;
 
-    private EventDispatcherInterface $eventDispatcher;
-
     private string $filePath;
 
     public function __construct(
+        EntityManagerInterface $em,
+        CorePermissions $security,
+        EventDispatcherInterface $dispatcher,
+        UrlGeneratorInterface $router,
+        Translator $translator,
+        UserHelper $userHelper,
+        LoggerInterface $logger,
+        CoreParametersHelper $coreParametersHelper,
         ExportHelper $exportHelper,
         MailHelper $mailHelper,
         CustomFieldValueModel $customFieldValueModel,
         CustomItemRouteProvider $customItemRouteProvider,
         CustomItemXrefContactRepository $customItemXrefContactRepository,
-        CustomItemRepository $customItemRepository,
-        EventDispatcherInterface $eventDispatcher
+        CustomItemRepository $customItemRepository
     ) {
+        parent::__construct($em, $security, $dispatcher, $router, $translator, $userHelper, $logger, $coreParametersHelper);
         $this->exportHelper                    = $exportHelper;
         $this->mailHelper                      = $mailHelper;
         $this->customFieldValueModel           = $customFieldValueModel;
         $this->customItemRouteProvider         = $customItemRouteProvider;
         $this->customItemXrefContactRepository = $customItemXrefContactRepository;
         $this->customItemRepository            = $customItemRepository;
-        $this->eventDispatcher                 = $eventDispatcher;
     }
 
     public function getRepository(): CustomItemExportSchedulerRepository
@@ -206,8 +225,8 @@ class CustomItemExportSchedulerModel extends AbstractCommonModel
                     $rowData   = $savedRow;
                     $rowData[] = implode(',', $results);
 
-                    if ($this->eventDispatcher->hasListeners(CustomItemEvents::ON_PROCESSING_FILE)) {
-                        $this->eventDispatcher->dispatch(CustomItemEvents::ON_PROCESSING_FILE);
+                    if ($this->dispatcher->hasListeners(CustomItemEvents::ON_PROCESSING_FILE)) {
+                        $this->dispatcher->dispatch(CustomItemEvents::ON_PROCESSING_FILE);
                     }
 
                     fputcsv($handler, $rowData);

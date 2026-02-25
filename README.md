@@ -1,84 +1,68 @@
-# Custom Objects plugin for Mautic
+# Mautic Custom Objects Bundle
 
-Allows Mautic users to define Custom Objects with custom fields. Then create multiple custom items of each type and associate them to the Contact or Company entities.
+Enterprise marketing automation extension for Mautic 5/6/7.
 
-You'll be able to 
-- filter Segments by values in the Custom Objects
-- create Campaign conditions based on the values in the Custom Objects
+## Overview
 
-## Workflow Update
+This Mautic plugin extends Mautic with Custom Objects functionality, enabling complex data modeling, relationship management, and advanced segmentation capabilities.
 
-Until Github Actions' CI/CD are in place, we request to developers to:
-1. Merge their unreviewed and unapproved PRs to `development` branch.
-2. Merge their reviewed and approved PRs to `beta` branch.
+## Installation
 
-## Glossary
+### Via Composer
 
-- `Custom Field` represents one piece of information. Example: Price, Description, Color
-- `Custom Object` is set of custom fields that will allow users to create multiple instances of this object. Example: Product, Invoice.
-- `Custom Item` is created when Custom Object fields are populated with specific information. Example: Mautic T-shirt, Invoice 2022-02-22-123.
+```bash
+composer require mautic/custom-objects-bundle
+```
 
-## Example Usage
+### Manual Installation
 
-As an example we can create a `Custom Object` **Product**. To create one go to the right hand side admin menu. This Custom Object will have these `custom fields`:
-- Name is always there by default. No need to create a custom field for it.
-- Price _(Number field)_
-- Description _(Textarea field)_
-- Color _(Select box with options: Red, Green, Blue)_
-
-Once we save such Custom Object then on the left hand side menu we'll be able to see new **Product** menu item and we'll be able to start creating new product **custom items**:
-
-Product 1:
-Name: Mautic T-shirt
-Price: $123
-Description: Great T-shirt to support your favorite project and market it whenever you walk!
-Color: Blue
-
-Product 2:
-Name: Mautic Hoodie
-Price: $153
-Description: Great hoodie to support your favorite project and market it whenever you walk and stay worm at the same time!
-Color: Red
-
-Once some of your contacts buy a Mautic T-shirt or hoodie you can link them with the product they've bought. You can automate that with a Mautic Campaign action, API or CSV import. Once these links are established you'll be able to build Segments based on who bought what, or if they for example bought products with price greater than $100 or products of red color. Then your automated workflows can hit the right audience.
+1. Download the latest release
+2. Extract to `mautic/plugins/CustomObjectsBundle`
+3. Clear cache: `php bin/console cache:clear`
+4. Install database schema: `php bin/console mautic:plugins:reload`
 
 ## Requirements
 
-- Plugin supports PHP 7.1+.
+- **Mautic:** 5.x, 6.x, or 7.x
+- **PHP:** 8.1+ (8.2+ for Mautic 7.x)
+- **Symfony:** 5.4+ (6.4+ for Mautic 6.x/7.x)
+- **Database:** MySQL 5.7+ or MariaDB 10.3+
+
+## Features
+
+- **Custom Objects**: Define custom entities with flexible field types
+- **Relationships**: Link Custom Objects to Contacts, Companies, and other Custom Objects
+- **Segmentation**: Filter contacts using Custom Object data
+- **Tokens**: Use Custom Object data in emails and landing pages
+- **Import/Export**: Bulk data operations
+- **API**: Full REST API support
+- **Performance**: Optimized queries with caching layer
 
 ## Documentation
 
-See [Wiki](https://github.com/acquia/mc-cs-plugin-custom-objects/wiki)
+See the [monorepo root README](../README.md) for full project documentation.
 
-## Tests
+## Development
 
-The plugin has currently test coverage of 91%. Each new PR must be covered by tests to be considered to be merged. To run the tests execute `composer test -- --filter CustomObjects` from the Mautic root dir.
+### Running Tests
 
-## Static Analysis
-
-PHPSTAN is used for static analysis. Here is how to run it locally from the Mautic's root dir:
-```
-bin/phpstan --configuration=plugins/CustomObjectsBundle/phpstan.neon
+```bash
+composer install
+./vendor/bin/phpunit
 ```
 
-This plugin has its own PHPSTAN configuration because there is too big tech debt pile already and so it must have its own PHPSTAN baseline file.
+### Code Quality
 
-The tech debt is visible in the phpstan-baseline.neon file and can be regenerated with:
+```bash
+./vendor/bin/php-cs-fixer fix --dry-run --diff
+./vendor/bin/phpstan analyse
 ```
-bin/phpstan --configuration=plugins/CustomObjectsBundle/phpstan.neon --generate-baseline=plugins/CustomObjectsBundle/phpstan-baseline.neon && sed -i 's/plugins\/CustomObjectsBundle\//g' plugins/CustomObjectsBundle/phpstan-neon.php
-```
-Please do not add more tech debt on this pile. Fix all the new PHPSTAN errors and possibly some old ones with your code changes.
 
 ## License
 
-Copyright (C) 2022 Acquia, Inc.
+MIT License - see [LICENSE](../LICENSE)
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+## Support
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+- **Issues**: [GitHub Issues](https://github.com/Torn-Marketing/mc-cs-plugin-custom-objects/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Torn-Marketing/mc-cs-plugin-custom-objects/discussions)

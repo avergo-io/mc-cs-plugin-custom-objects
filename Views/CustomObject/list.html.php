@@ -4,7 +4,7 @@ use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectRouteProvider;
 
 if ('index' === $tmpl) {
-    $view->extend('CustomObjectsBundle:CustomObject:index.html.php');
+    $view->extend('@MauticCustomObjects/CustomObject/index.html.php');
 }
 ?>
 <?php if (count($items)): ?>

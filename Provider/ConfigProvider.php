@@ -43,4 +43,13 @@ class ConfigProvider
                 )
             );
     }
+
+    /**
+     * Returns true if custom object segments are enabled (kill switch).
+     */
+    public function areCustomObjectSegmentsEnabled(): bool
+    {
+        return $this->pluginIsEnabled()
+            && $this->coreParametersHelper->get('custom_objects_segments_enabled', true);
+    }
 }

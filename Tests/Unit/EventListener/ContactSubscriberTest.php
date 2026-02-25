@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -18,7 +24,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomItemRouteProvider;
 use MauticPlugin\CustomObjectsBundle\Repository\CustomItemXrefContactRepository;
 use PHPUnit\Framework\MockObject\MockObject;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ContactSubscriberTest extends \PHPUnit\Framework\TestCase
 {
@@ -177,7 +183,7 @@ class ContactSubscriberTest extends \PHPUnit\Framework\TestCase
                 'eventType'       => 'CI Unlinked',
                 'eventLabel'      => ['label' => 'CI Unlinked', 'href' => 'view/route'],
                 'timestamp'       => '2019-04-04 12:13:14',
-                'icon'            => 'fa-unlink',
+                'icon'            => 'ri-link-unlink',
                 'extra'           => [
                     'date_added' => '2019-04-04 12:13:14',
                     'object_id'  => 222,
@@ -185,7 +191,7 @@ class ContactSubscriberTest extends \PHPUnit\Framework\TestCase
                     'id'         => 444,
                 ],
                 'contactId'       => 333,
-                'contentTemplate' => 'CustomObjectsBundle:SubscribedEvents\Timeline:link.html.php',
+                'contentTemplate' => '@MauticCustomObjects/SubscribedEvents/Timeline/link.html.twig',
             ]);
 
         $this->subscriber->onTimelineGenerate($this->leadTimelineEvent);
@@ -274,7 +280,7 @@ class ContactSubscriberTest extends \PHPUnit\Framework\TestCase
                 'eventType'       => 'CI Linked',
                 'eventLabel'      => 'CI Linked not found',
                 'timestamp'       => '2019-04-04 12:13:14',
-                'icon'            => 'fa-link',
+                'icon'            => 'ri-link',
                 'extra'           => [
                     'date_added' => '2019-04-04 12:13:14',
                     'object_id'  => 222,
@@ -282,7 +288,7 @@ class ContactSubscriberTest extends \PHPUnit\Framework\TestCase
                     'id'         => 444,
                 ],
                 'contactId'       => 333,
-                'contentTemplate' => 'CustomObjectsBundle:SubscribedEvents\Timeline:link.html.php',
+                'contentTemplate' => '@MauticCustomObjects/SubscribedEvents/Timeline/link.html.twig',
             ]);
 
         $this->subscriber->onTimelineGenerate($this->leadTimelineEvent);

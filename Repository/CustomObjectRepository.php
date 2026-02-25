@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -102,7 +108,7 @@ class CustomObjectRepository extends CommonRepository
     {
         $alias       = 'cmo_'.$customObject->getId();
         $aliasLength = mb_strlen($alias);
-        $like        = "%;s:5:\"field\";s:${aliasLength}:\"{$alias}\";%";
+        $like        = "%;s:5:\"field\";s:{$aliasLength}:\"{$alias}\";%";
 
         $filterExpression->add(
             $queryBuilder->expr()->like('l.filters', $queryBuilder->expr()->literal($like))
@@ -112,10 +118,30 @@ class CustomObjectRepository extends CommonRepository
         foreach ($customObject->getCustomFields() as $customField) {
             $alias       = 'cmf_'.$customField->getId();
             $aliasLength = mb_strlen($alias);
-            $like        = "%;s:5:\"field\";s:${aliasLength}:\"{$alias}\";%";
+            $like        = "%;s:5:\"field\";s:{$aliasLength}:\"{$alias}\";%";
             $filterExpression->add(
                 $queryBuilder->expr()->like('l.filters', $queryBuilder->expr()->literal($like))
             );
         }
+    }
+
+    /**
+     * Find all CustomObjects with their CustomFields eagerly loaded.
+     * Eliminates N+1 pattern in segment filter generation.
+     *
+     * @return array<CustomObject>
+     */
+    public function findAllWithFieldsAndOptions(): array
+    {
+        return $this->createQueryBuilder('co')
+            ->select('co', 'cf', 'cfo')
+            ->leftJoin('co.customFields', 'cf')
+            ->leftJoin('cf.options', 'cfo')
+            ->where('co.isPublished = :published')
+            ->setParameter('published', true)
+            ->orderBy('co.nameSingular', 'ASC')
+            ->addOrderBy('cf.order', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -184,14 +190,14 @@ class FormControllerTest extends ControllerTestCase
     public function testNewWithRedirectToContactAction(): void
     {
         $customObject = new class() extends CustomObject {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::OBJECT_ID;
             }
         };
 
         $customItem = new class($customObject) extends CustomItem {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::ITEM_ID;
             }
@@ -221,7 +227,7 @@ class FormControllerTest extends ControllerTestCase
     public function testNewWithRedirectToContactActionWithChildObject(): void
     {
         $customObject = new class() extends CustomObject {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::OBJECT_ID;
             }
@@ -229,7 +235,7 @@ class FormControllerTest extends ControllerTestCase
             public function getRelationshipObject(): CustomObject
             {
                 return new class() extends CustomObject {
-                    public function getId()
+                    public function getId(): ?int
                     {
                         return 555;
                     }
@@ -344,14 +350,14 @@ class FormControllerTest extends ControllerTestCase
     public function testEditWithRedirectToContactAction(): void
     {
         $customObject = new class() extends CustomObject {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::OBJECT_ID;
             }
         };
 
         $customItem = new class($customObject) extends CustomItem {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::ITEM_ID;
             }
@@ -384,7 +390,7 @@ class FormControllerTest extends ControllerTestCase
     public function testEditWithRedirectToContactActionWithChildObject(): void
     {
         $customObject = new class() extends CustomObject {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::OBJECT_ID;
             }
@@ -392,7 +398,7 @@ class FormControllerTest extends ControllerTestCase
             public function getRelationshipObject(): CustomObject
             {
                 return new class() extends CustomObject {
-                    public function getId()
+                    public function getId(): ?int
                     {
                         return 555;
                     }
@@ -401,7 +407,7 @@ class FormControllerTest extends ControllerTestCase
         };
 
         $customItem = new class($customObject) extends CustomItem {
-            public function getId()
+            public function getId(): ?int
             {
                 return FormControllerTest::ITEM_ID;
             }
@@ -409,7 +415,7 @@ class FormControllerTest extends ControllerTestCase
             public function findChildCustomItem(): CustomItem
             {
                 return new class($this->getCustomObject()->getRelationshipObject()) extends CustomItem {
-                    public function getId()
+                    public function getId(): ?int
                     {
                         return 777;
                     }

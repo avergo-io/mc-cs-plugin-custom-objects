@@ -1,0 +1,107 @@
+{% set fieldData = fieldData|default(null) %}
+{% set isIndex = tmpl == 'index' ? true : false %}
+{% set tmpl = 'list' %}
+
+{% extends isIndex ? '@MauticCustomObjects/CustomItem/index.html.twig' : '@MauticCore/Default/raw_output.html.twig' %}
+
+{% block _content %}
+{% set target = '#' ~ namespace %}
+{% set routeSelf = path('mautic_custom_item_list', {
+    'objectId': customObject.id,
+    'filterEntityId': filterEntityId,
+    'filterEntityType': filterEntityType,
+    'lookup': lookup,
+    'tmpl': 'list'
+}) %}
+
+{% if items|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped table-bordered" id="custom-items-{{ customObject.id }}-table">
+            <thead>
+            <tr>
+                {{ include('@MauticCore/Helper/tableheader.html.twig', {
+                    'checkall': 'true',
+                    'target': target,
+                    'langVar': 'custom.item',
+                    'routeBase': 'custom_item',
+                    'baseUrl': routeSelf
+                })|raw }}
+
+                {{ include('@MauticCore/Helper/tableheader.html.twig', {
+                    'sessionVar': sessionVar,
+                    'orderBy': constant('TABLE_ALIAS', items|first) ~ '.name',
+                    'text': 'mautic.core.name',
+                    'class': 'col-custom_item_name',
+                    'baseUrl': routeSelf,
+                    'target': target
+                })|raw }}
+
+                {{ include('@MauticCore/Helper/tableheader.html.twig', {
+                    'sessionVar': sessionVar,
+                    'orderBy': constant('TABLE_ALIAS', items|first) ~ '.id',
+                    'text': 'mautic.core.id',
+                    'default': true,
+                    'baseUrl': routeSelf,
+                    'target': target
+                })|raw }}
+
+                {% if fieldData %}
+                    {% for columnLabel in fieldData.columnLabels %}
+                        {{ include('@MauticCore/Helper/tableheader.html.twig', {'text': columnLabel})|raw }}
+                    {% endfor %}
+                {% endif %}
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>
+                        {{ include('@MauticCore/Helper/list_actions.html.twig', {'item': item}) }}
+                    </td>
+                    <td>
+                        <div>
+                            {% if filterEntityId is empty %}
+                                {{ include('@MauticCore/Helper/publishstatus_icon.html.twig', {
+                                    'item': item,
+                                    'model': 'custom.item'
+                                }) }}
+                            {% endif %}
+                            <a href="{{ path('mautic_custom_item_view', {
+                                'objectId': customObject.id,
+                                'itemId': item.id
+                            }) }}" data-toggle="ajax">
+                                {{ item.name }}
+                            </a>
+                        </div>
+                    </td>
+                    <td>{{ item.id }}</td>
+                    {% if fieldData %}
+                        {% for fieldValue in fieldData.getFields(item.id) %}
+                            <td>
+                                {{ include('@MauticCustomObjects/CustomField/value.html.twig', {'fieldValue': fieldValue}) }}
+                            </td>
+                        {% endfor %}
+                    {% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-footer">
+        {{ include('@MauticCore/Helper/pagination.html.twig', {
+            'totalItems': itemCount,
+            'page': page,
+            'limit': limit,
+            'baseUrl': path('mautic_custom_item_list', {'objectId': customObject.id}),
+            'queryString': "&filterEntityId=#{filterEntityId}&filterEntityType=#{filterEntityType}&lookup=#{lookup}",
+            'sessionVar': sessionVar,
+            'routeBase': 'mautic_custom_item_list',
+            'target': target
+        }) }}
+    </div>
+{% else %}
+    {{ include('@MauticCore/Helper/noresults.html.twig', {
+        'tip': lookup ? 'custom.item.link.noresults.tip' : 'custom.object.noresults.tip'
+    }) }}
+{% endif %}
+{% endblock %}

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -445,7 +451,7 @@ class SaveControllerTest extends ControllerTestCase
             ->with(self::OBJECT_ID)
             ->willReturn(
                 new class() extends CustomObject {
-                    public function getId()
+                    public function getId(): ?int
                     {
                         return SaveControllerTest::OBJECT_ID;
                     }
@@ -453,7 +459,7 @@ class SaveControllerTest extends ControllerTestCase
                     public function getRelationshipObject(): CustomObject
                     {
                         return new class() extends CustomObject {
-                            public function getId()
+                            public function getId(): ?int
                             {
                                 return 6668;
                             }

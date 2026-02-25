@@ -1,10 +1,23 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Controller\CustomObject;
 
+use Doctrine\Persistence\ManagerRegistry;
 use Mautic\CoreBundle\Controller\AbstractFormController;
+use Mautic\CoreBundle\Factory\ModelFactory;
+use Mautic\CoreBundle\Helper\CoreParametersHelper;
+use Mautic\CoreBundle\Helper\UserHelper;
+use Mautic\CoreBundle\Security\Permissions\CorePermissions;
+use Mautic\CoreBundle\Service\FlashBag;
+use Mautic\CoreBundle\Translation\Translator;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomObject;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Exception\NotFoundException;
@@ -15,7 +28,9 @@ use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomFieldTypeProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectRouteProvider;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactory;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 
 class FormController extends AbstractFormController
@@ -56,6 +71,15 @@ class FormController extends AbstractFormController
     private $lockFlashMessageHelper;
 
     public function __construct(
+        ManagerRegistry $doctrine,
+        ModelFactory $modelFactory,
+        UserHelper $userHelper,
+        CoreParametersHelper $coreParametersHelper,
+        EventDispatcherInterface $dispatcher,
+        Translator $translator,
+        FlashBag $flashBag,
+        RequestStack $requestStack,
+        ?CorePermissions $security,
         FormFactory $formFactory,
         CustomObjectModel $customObjectModel,
         CustomFieldModel $customFieldModel,
@@ -64,6 +88,7 @@ class FormController extends AbstractFormController
         CustomFieldTypeProvider $customFieldTypeProvider,
         LockFlashMessageHelper $lockFlashMessageHelper
     ) {
+        parent::__construct($doctrine, $modelFactory, $userHelper, $coreParametersHelper, $dispatcher, $translator, $flashBag, $requestStack, $security);
         $this->formFactory             = $formFactory;
         $this->customObjectModel       = $customObjectModel;
         $this->customFieldModel        = $customFieldModel;
@@ -82,7 +107,7 @@ class FormController extends AbstractFormController
             return $this->accessDenied(false, $e->getMessage());
         }
 
-        return $this->renderForm($customObject, $this->routeProvider->buildNewRoute());
+        return $this->renderCustomObjectForm($customObject, $this->routeProvider->buildNewRoute());
     }
 
     public function editAction(int $objectId): Response
@@ -109,7 +134,7 @@ class FormController extends AbstractFormController
 
         $this->customObjectModel->lockEntity($customObject);
 
-        return $this->renderForm($customObject, $this->routeProvider->buildEditRoute($objectId));
+        return $this->renderCustomObjectForm($customObject, $this->routeProvider->buildEditRoute($objectId));
     }
 
     public function cloneAction(int $objectId): Response
@@ -123,10 +148,10 @@ class FormController extends AbstractFormController
             return $this->accessDenied(false, $e->getMessage());
         }
 
-        return $this->renderForm($customObject, $this->routeProvider->buildCloneRoute($objectId));
+        return $this->renderCustomObjectForm($customObject, $this->routeProvider->buildCloneRoute($objectId));
     }
 
-    private function renderForm(CustomObject $customObject, string $route): Response
+    protected function renderCustomObjectForm(CustomObject $customObject, string $route): Response
     {
         $form = $this->formFactory->create(
             CustomObjectType::class,
@@ -144,7 +169,7 @@ class FormController extends AbstractFormController
                     'deletedFields'       => [],
                     'form'                => $form->createView(),
                 ],
-                'contentTemplate' => 'CustomObjectsBundle:CustomObject:form.html.php',
+                'contentTemplate' => '@MauticCustomObjects/CustomObject/form.html.twig',
                 'passthroughVars' => [
                     'mauticContent' => 'customObject',
                     'route'         => $route,

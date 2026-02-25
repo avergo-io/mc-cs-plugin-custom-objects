@@ -31,9 +31,23 @@ class CustomObjectListFormatSubscriber implements EventSubscriberInterface
     public function onFormatList(CustomObjectListFormatEvent $event): void
     {
         $format = $event->getFormat();
-        if ($this->tokenFormatter->isValidFormat($format)) {
-            $values = $event->getCustomObjectValues();
-            $event->setFormattedString($this->tokenFormatter->format($values, $format));
+        if (!$this->tokenFormatter->isValidFormat($format)) {
+            return;
         }
+
+        // Table format with structured data: render multi-column table with headers
+        if (TokenFormatter::TABLE_FORMAT === $format && !empty($event->getStructuredData())) {
+            $event->setFormattedString(
+                $this->tokenFormatter->formatStructuredTable(
+                    $event->getStructuredData(),
+                    $event->getFieldLabels()
+                )
+            );
+
+            return;
+        }
+
+        $values = $event->getCustomObjectValues();
+        $event->setFormattedString($this->tokenFormatter->format($values, $format));
     }
 }

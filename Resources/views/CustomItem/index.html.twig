@@ -1,0 +1,35 @@
+{% set isLookup = lookup|default(false) %}
+
+{% extends isLookup ? '@MauticCore/Default/raw_output.html.twig' : '@MauticCore/Default/content.html.twig' %}
+
+{% if not isLookup %}
+    {% set mauticContent = 'customItem' %}
+{% endif %}
+
+{% block headerTitle %}
+    {% if not isLookup %}
+        {{ customObject.name }}
+    {% endif %}
+{% endblock %}
+
+{% block actions %}
+    {% if not isLookup %}
+        {{ include('@MauticCore/Helper/page_actions.html.twig') }}
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="clearfix">
+    <div class="panel panel-default mb-0{% if not isLookup %} bdr-t-wdh-0{% endif %}">
+        {{ include('@MauticCore/Helper/list_toolbar.html.twig', {
+            'searchValue': searchValue,
+            'action': currentRoute,
+            'target': '#' ~ namespace,
+            'overlayDisabled': isLookup
+        }) }}
+        <div class="page-list" id="{{ namespace }}">
+            {% block _content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

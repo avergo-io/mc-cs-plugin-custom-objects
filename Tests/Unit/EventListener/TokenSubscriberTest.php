@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -37,7 +43,7 @@ use MauticPlugin\CustomObjectsBundle\Segment\Query\Filter\QueryFilterFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TokenSubscriberTest extends TestCase
 {
@@ -262,21 +268,12 @@ class TokenSubscriberTest extends TestCase
         $event = $this->createMock(EmailSendEvent::class);
         $event->expects($this->once())
             ->method('getContent')
-            ->willReturn('eventContent');
+            ->willReturn('eventContent with no tokens');
 
-        $tokens = $this->createMock(ArrayCollection::class);
-
-        $this->tokenParser->expects($this->once())
-            ->method('findTokens')
-            ->with('eventContent')
-            ->willReturn($tokens);
-
-        $tokens->expects($this->once())
-            ->method('count')
-            ->willReturn(0);
-
-        $tokens->expects($this->never())
-            ->method('map');
+        // After the fix, findTokens() should NOT be called because early return
+        // triggers when content doesn't contain '{custom-object='
+        $this->tokenParser->expects($this->never())
+            ->method('findTokens');
 
         $this->subscriber->decodeTokens($event);
     }

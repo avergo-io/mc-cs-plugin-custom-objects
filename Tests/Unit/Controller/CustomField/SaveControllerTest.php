@@ -1,10 +1,17 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Tests\Unit\Controller\CustomField;
 
 use Doctrine\Common\Collections\ArrayCollection;
+use Mautic\CoreBundle\Translation\Translator;
 use MauticPlugin\CustomObjectsBundle\Controller\CustomField\SaveController;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomField;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomFieldFactory;
@@ -20,7 +27,6 @@ use MauticPlugin\CustomObjectsBundle\Provider\CustomFieldRouteProvider;
 use Symfony\Component\Form\FormFactory;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\Translation\TranslatorInterface;
 
 class SaveControllerTest extends AbstractFieldControllerTest
 {
@@ -39,7 +45,7 @@ class SaveControllerTest extends AbstractFieldControllerTest
         parent::setUp();
 
         $this->formFactory        = $this->createMock(FormFactory::class);
-        $this->translator         = $this->createMock(TranslatorInterface::class);
+        $this->translator         = $this->createMock(Translator::class);
         $this->customFieldModel   = $this->createMock(CustomFieldModel::class);
         $this->customFieldFactory = $this->createMock(CustomFieldFactory::class);
         $this->permissionProvider = $this->createMock(CustomFieldPermissionProvider::class);

@@ -1,11 +1,23 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Entity;
 
-use ApiPlatform\Core\Annotation\ApiResource;
-use Doctrine\DBAL\Types\Type;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Id;
@@ -16,21 +28,17 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 
-/**
- * @ApiResource(
- *     collectionOperations={
- *          "get"={"security"="'custom_objects:custom_fields:viewother'"},
- *          "post"={"security"="'custom_objects:custom_fields:create'"}
- *     },
- *     itemOperations={
- *          "get"={"security"="'custom_objects:custom_fields:view(getCustomField)'"},
- *          "put"={"security"="'custom_objects:custom_fields:edit(getCustomField)'"},
- *          "patch"={"security"="'custom_objects:custom_fields:edit(getCustomField)'"},
- *          "delete"={"security"="'custom_objects:custom_fields:delete(getCustomField)'"}
- *     },
- *     shortName="custom_field_options"
- * )
- */
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "'custom_objects:custom_fields:viewother'"),
+        new Post(security: "'custom_objects:custom_fields:create'"),
+        new Get(security: "'custom_objects:custom_fields:view(getCustomField)'"),
+        new Put(security: "'custom_objects:custom_fields:edit(getCustomField)'"),
+        new Patch(security: "'custom_objects:custom_fields:edit(getCustomField)'"),
+        new Delete(security: "'custom_objects:custom_fields:delete(getCustomField)'"),
+    ],
+    shortName: 'custom_field_options'
+)]
 class CustomFieldOption implements \ArrayAccess
 {
     /**
@@ -43,21 +51,21 @@ class CustomFieldOption implements \ArrayAccess
 
     /**
      * @var string|null
-     * @Groups({"custom_object:read", "custom_object:write", "custom_field:read", "custom_field:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write', 'custom_field:read', 'custom_field:write'])]
     private $label;
 
     /**
      * @var string|null
      * @Id @Column(type="integer")
-     * @Groups({"custom_object:read", "custom_object:write", "custom_field:read", "custom_field:write"})
      */
+    #[Groups(['custom_object:read', 'custom_object:write', 'custom_field:read', 'custom_field:write'])]
     private $value;
 
     /**
      * @var int|null
-     * @Groups({"custom_object:read", "custom_field:read"})
      */
+    #[Groups(['custom_object:read', 'custom_field:read'])]
     private $order;
 
     /**
@@ -99,11 +107,11 @@ class CustomFieldOption implements \ArrayAccess
             ->makePrimaryKey()
             ->build();
 
-        $builder->createField('value', Type::STRING)
+        $builder->createField('value', Types::STRING)
             ->makePrimaryKey()
             ->build();
 
-        $builder->addField('label', Type::STRING);
+        $builder->addField('label', Types::STRING);
 
         $builder->createField('order', 'integer')
             ->columnName('option_order')
@@ -176,7 +184,7 @@ class CustomFieldOption implements \ArrayAccess
      *
      * @return mixed
      */
-    public function offsetGet($offset)
+    public function offsetGet(mixed $offset): mixed
     {
         return $this->offsetExists($offset) ? $this->{$offset} : null;
     }

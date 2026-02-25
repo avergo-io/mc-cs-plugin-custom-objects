@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -143,7 +149,7 @@ class CustomObjectRepositoryTest extends TestCase
     public function testGetFilterSegmentsMethod(): void
     {
         $customObject = new class() extends CustomObject {
-            public function getId()
+            public function getId(): ?int
             {
                 return random_int(1, 100);
             }

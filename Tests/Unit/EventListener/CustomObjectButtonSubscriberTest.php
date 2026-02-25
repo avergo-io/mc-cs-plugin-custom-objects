@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -12,7 +18,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\CustomItemPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomItemRouteProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectRouteProvider;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CustomObjectButtonSubscriberTest extends \PHPUnit\Framework\TestCase
 {
@@ -119,28 +125,28 @@ class CustomObjectButtonSubscriberTest extends \PHPUnit\Framework\TestCase
                     'data-cancel-callback'  => 'dismissConfirmation',
                 ],
                 'btnText'   => 'mautic.core.form.delete',
-                'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+                'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
                 'priority'  => 0,
             ]], [[
                 'attr' => [
                     'href' => 'generated/clone/route',
                 ],
                 'btnText'   => 'mautic.core.form.clone',
-                'iconClass' => 'fa fa-copy',
+                'iconClass' => 'ri-file-copy-line',
                 'priority'  => 300,
             ]], [[
                 'attr' => [
                     'href' => 'generated/edit/route',
                 ],
                 'btnText'   => 'mautic.core.form.edit',
-                'iconClass' => 'fa fa-pencil-square-o',
+                'iconClass' => 'ri-edit-line',
                 'priority'  => 500,
             ]], [[
                 'attr' => [
                     'href' => 'generated/new/route',
                 ],
                 'btnText'   => 'mautic.core.form.new',
-                'iconClass' => 'fa fa-plus',
+                'iconClass' => 'ri-add-line',
                 'priority'  => 500,
             ]]);
 
@@ -260,42 +266,42 @@ class CustomObjectButtonSubscriberTest extends \PHPUnit\Framework\TestCase
                     'data-cancel-callback'  => 'dismissConfirmation',
                 ],
                 'btnText'   => 'mautic.core.form.delete',
-                'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+                'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
                 'priority'  => 0,
             ]], [[
                 'attr' => [
                     'href' => 'generated/clone/route',
                 ],
                 'btnText'   => 'mautic.core.form.clone',
-                'iconClass' => 'fa fa-copy',
+                'iconClass' => 'ri-file-copy-line',
                 'priority'  => 300,
             ]], [[
                 'attr' => [
                     'href' => 'generated/edit/route',
                 ],
                 'btnText'   => 'mautic.core.form.edit',
-                'iconClass' => 'fa fa-pencil-square-o',
+                'iconClass' => 'ri-edit-line',
                 'priority'  => 500,
             ]], [[
                 'attr' => [
                     'href' => 'generated/list/route',
                 ],
                 'btnText'   => 'mautic.core.form.close',
-                'iconClass' => 'fa fa-fw fa-remove',
+                'iconClass' => 'ri-close-line ri-fw',
                 'priority'  => 400,
             ]], [[
                 'attr' => [
                     'href' => 'generated/item/list/route',
                 ],
                 'btnText'   => 'custom.items.view.link',
-                'iconClass' => 'fa fa-fw fa-list-alt',
+                'iconClass' => 'ri-list-check ri-fw',
                 'priority'  => 0,
             ]], [[
                 'attr' => [
                     'href' => 'generated/item/new/route',
                 ],
                 'btnText'   => 'custom.item.create.link',
-                'iconClass' => 'fa fa-fw fa-plus',
+                'iconClass' => 'ri-add-line ri-fw',
                 'priority'  => 0,
             ]]);
 
@@ -352,7 +358,7 @@ class CustomObjectButtonSubscriberTest extends \PHPUnit\Framework\TestCase
                     'href' => 'generated/list/route',
                 ],
                 'btnText'   => 'mautic.core.form.close',
-                'iconClass' => 'fa fa-fw fa-remove',
+                'iconClass' => 'ri-close-line ri-fw',
                 'priority'  => 400,
             ]);
 

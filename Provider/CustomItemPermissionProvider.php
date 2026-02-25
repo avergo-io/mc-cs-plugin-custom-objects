@@ -37,7 +37,9 @@ class CustomItemPermissionProvider
     public function hasEntityAccess(string $permission, CustomItem $entity): void
     {
         $permissionName = $this->getPermissionName($entity->getCustomObject()->getId(), $permission);
-        if (!$this->corePermissions->hasEntityAccess("{$permissionName}own", "{$permissionName}other", $entity->getCreatedBy())) {
+        // Treat null createdBy (system-created entities) as owned by user 0 (system/admin)
+        // This prevents authorization bypass for entities created via imports, API, or background processes
+        if (!$this->corePermissions->hasEntityAccess("{$permissionName}own", "{$permissionName}other", $entity->getCreatedBy() ?? 0)) {
             throw new ForbiddenException($permission, 'CustomItem', $entity->getId());
         }
     }

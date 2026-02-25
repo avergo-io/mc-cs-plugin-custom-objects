@@ -1,14 +1,25 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Entity;
 
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\JoinColumn;
@@ -25,23 +36,19 @@ use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 
-/**
- * @ApiResource(
- *     collectionOperations={
- *          "get"={""},
- *          "post"={"security"="'custom_objects:[customObject]:create'"}
- *     },
- *     itemOperations={
- *          "get"={"security"="'custom_objects:[customObject]:view'"},
- *          "put"={"security"="'custom_objects:[customObject]:edit'"},
- *          "patch"={"security"="'custom_objects:[customObject]:edit'"},
- *          "delete"={"security"="'custom_objects:[customObject]:delete'"}
- *     },
- *     shortName="custom_items",
- *     normalizationContext={"groups"={"custom_item:read"}, "swagger_definition_name"="Read"},
- *     denormalizationContext={"groups"={"custom_item:write"}, "swagger_definition_name"="Write"}
- * )
- */
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Post(security: "'custom_objects:[customObject]:create'"),
+        new Get(security: "'custom_objects:[customObject]:view'"),
+        new Put(security: "'custom_objects:[customObject]:edit'"),
+        new Patch(security: "'custom_objects:[customObject]:edit'"),
+        new Delete(security: "'custom_objects:[customObject]:delete'"),
+    ],
+    shortName: 'custom_items',
+    normalizationContext: ['groups' => ['custom_item:read'], 'swagger_definition_name' => 'Read'],
+    denormalizationContext: ['groups' => ['custom_item:write'], 'swagger_definition_name' => 'Write']
+)]
 class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInterface
 {
     use UpsertTrait;
@@ -50,41 +57,37 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
 
     /**
      * @var int|null
-     * @Groups({"custom_item:read"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="int",
-     *             "nullable"=false,
-     *             "example"="42"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_item:read'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'int',
+            'nullable' => false,
+            'example' => 42
+        ]
+    )]
     private $id;
 
     /**
      * @var string|null
-     * @Groups({"custom_item:read", "custom_item:write"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="string",
-     *             "maxLength"=191,
-     *             "nullable"=false,
-     *             "example"="city"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_item:read', 'custom_item:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'string',
+            'maxLength' => 191,
+            'nullable' => false,
+            'example' => 'city'
+        ]
+    )]
     private $name;
 
     /**
      * @var CustomObject
      * @ManyToOne(targetEntity="CustomObject")
      * @JoinColumn(name="custom_object_id", referencedColumnName="id")
-     * @Groups({"custom_item:read", "custom_item:write"})
      */
+    #[Groups(['custom_item:read', 'custom_item:write'])]
     private $customObject;
 
     /**
@@ -94,26 +97,24 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
 
     /**
      * @var string|null
-     * @Groups({"custom_item:read", "custom_item:write"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="string",
-     *             "maxLength"=191,
-     *             "example"="en"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_item:read', 'custom_item:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'string',
+            'maxLength' => 191,
+            'example' => 'en'
+        ]
+    )]
     private $language;
 
     /**
      * @var Category|null
      * @ManyToOne(targetEntity="Category")
      * @JoinColumn(name="category_id", referencedColumnName="id")
-     * @ApiProperty(readableLink=false, writableLink=false)
-     * @Groups({"custom_item:read", "custom_item:write"})
      **/
+    #[Groups(['custom_item:read', 'custom_item:write'])]
+    #[ApiProperty(readableLink: false, writableLink: false)]
     private $category;
 
     /**
@@ -123,34 +124,32 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
 
     /**
      * @var array
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="array",
-     *             "items"={
-     *                 "type"="object",
-     *                 "properties"={
-     *                     "id"={
-     *                         "type"="string"
-     *                     },
-     *                     "value"={
-     *                         "type"="object",
-     *                         "additionalProperties"={
-     *                             "oneOf"={
-     *                                 {"type"="string"},
-     *                                 {"type"="number"},
-     *                                 {"type"="boolean"},
-     *                                 {"type"="array"}
-     *                             }
-     *                         }
-     *                     }
-     *                 }
-     *             }
-     *         }
-     *     }
-     * )
-     * @Groups({"custom_item:read", "custom_item:write"})
      */
+    #[Groups(['custom_item:read', 'custom_item:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'properties' => [
+                    'id' => [
+                        'type' => 'string'
+                    ],
+                    'value' => [
+                        'type' => 'object',
+                        'additionalProperties' => [
+                            'oneOf' => [
+                                ['type' => 'string'],
+                                ['type' => 'number'],
+                                ['type' => 'boolean'],
+                                ['type' => 'array']
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    )]
     private $fieldValues;
 
     /**
@@ -174,6 +173,16 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
     private $customItemLowerReferences;
 
     private ?string $uniqueHash = null;
+
+    /**
+     * @var int|null
+     */
+    public $deletedId = null;
+
+    /**
+     * @var bool
+     */
+    private $isPatchRequest = false;
 
     public function __construct(CustomObject $customObject)
     {
@@ -225,8 +234,8 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
 
         $builder->addBigIntIdField();
         $builder->addCategory();
-        $builder->addField('name', Type::STRING);
-        $builder->addNullableField('language', Type::STRING, 'lang');
+        $builder->addField('name', Types::STRING);
+        $builder->addNullableField('language', Types::STRING, 'lang');
     }
 
     public static function loadValidatorMetadata(ClassMetadata $metadata): void
@@ -249,9 +258,9 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
     /**
      * @return int|null
      */
-    public function getId()
+    public function getId(): ?int
     {
-        return (int) $this->id;
+        return $this->id !== null ? (int) $this->id : null;
     }
 
     /**
@@ -452,12 +461,10 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
         }
 
         /**
-         * We could have done it in CustomItemDataPersister::persist() by
-         * injecting Symfony\Component\HttpFoundation\RequestStack and get request method.
-         * Since, CustomItem entity has multiple public methods which could lead to BC break.
-         * Hence, we are using $_SERVER here to get the request method type.
+         * Only set default values for missing fields on POST/PUT requests, not PATCH.
+         * The isPatchRequest property should be set by the caller (e.g., CustomItemDataPersister).
          */
-        if ('PATCH' !== $_SERVER['REQUEST_METHOD']) {
+        if (!$this->isPatchRequest) {
             $this->setDefaultValuesForMissingFields();
         }
     }
@@ -641,6 +648,11 @@ class CustomItem extends FormEntity implements UniqueEntityInterface, UpsertInte
     public function setUniqueHash(?string $uniqueHash): void
     {
         $this->uniqueHash = $uniqueHash;
+    }
+
+    public function setIsPatchRequest(bool $isPatchRequest): void
+    {
+        $this->isPatchRequest = $isPatchRequest;
     }
 
     public function updateUniqueHash(): void

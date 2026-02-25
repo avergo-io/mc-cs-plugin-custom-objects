@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -31,11 +37,11 @@ class OptionsType extends AbstractType
                         'required' => false,
                         'attr'     => [
                             'class'         => 'form-control',
-                            'preaddon'      => 'fa fa-times',
+                            'preaddon'      => 'ri-close-line',
                             'preaddon_attr' => [
                                 'onclick' => 'Mautic.removeFormListOption(this);',
                             ],
-                            'postaddon' => 'fa fa-ellipsis-v handle',
+                            'postaddon' => 'ri-more-2-fill handle',
                         ],
                         'error_bubbling' => true,
                     ],

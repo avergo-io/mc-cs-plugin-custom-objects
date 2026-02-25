@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -17,7 +23,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomItemRouteProvider;
 use MauticPlugin\CustomObjectsBundle\Repository\CustomItemXrefContactRepository;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ContactSubscriber implements EventSubscriberInterface
 {
@@ -187,10 +193,10 @@ class ContactSubscriber implements EventSubscriberInterface
                     'eventType'       => $eventTypeName,
                     'eventLabel'      => $eventLabel,
                     'timestamp'       => $link['date_added'],
-                    'icon'            => "fa-{$action}",
+                    'icon'            => 'link' === $action ? 'ri-link' : 'ri-link-unlink',
                     'extra'           => $link,
                     'contactId'       => $link['lead_id'],
-                    'contentTemplate' => 'CustomObjectsBundle:SubscribedEvents\Timeline:link.html.php',
+                    'contentTemplate' => '@MauticCustomObjects/SubscribedEvents/Timeline/link.html.twig',
                 ]);
             }
         }

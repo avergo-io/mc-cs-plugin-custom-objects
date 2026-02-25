@@ -1,0 +1,57 @@
+{% extends '@MauticCore/Default/content.html.twig' %}
+
+{% set mauticContent = 'dataFeed' %}
+
+{% if dataFeed.id %}
+    {% set header = 'custom.data_feed.edit'|trans({'%name%': dataFeed.name}) %}
+{% else %}
+    {% set header = 'custom.data_feed.new'|trans %}
+{% endif %}
+
+{% block headerTitle %}{{ header }}{% endblock %}
+
+{% block content %}
+{{ form_start(form) }}
+
+<div class="box-layout">
+    <div class="col-md-9 height-auto bg-white">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="pa-md">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form_row(form.name) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_row(form.alias) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            {{ form_row(form.url) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form_row(form.refreshInterval) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            {{ form_row(form.fieldMapping) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 bg-white height-auto">
+        <div class="pr-lg pl-lg pt-md pb-md">
+            {{ form_row(form.isPublished) }}
+        </div>
+    </div>
+</div>
+
+{{ form_end(form) }}
+{% endblock %}

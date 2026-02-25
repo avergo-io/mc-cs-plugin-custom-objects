@@ -32,7 +32,7 @@ class CustomFieldPreSaveSubscriber implements EventSubscriberInterface
     /**
      * {@inheritdoc}
      */
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         // Doctrine event preFlush could not be used,
         // because it does not contain entity itself

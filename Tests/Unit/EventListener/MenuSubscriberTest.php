@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -120,7 +126,7 @@ class MenuSubscriberTest extends TestCase
                     'items'    => [
                         'custom.object.title' => [
                             'access'    => 'custom_objects:custom_objects:view',
-                            'iconClass' => 'fa-list-alt',
+                            'iconClass' => 'ri-list-check',
                             'id'        => 'mautic_custom_object_list',
                         ],
                     ],
@@ -163,7 +169,7 @@ class MenuSubscriberTest extends TestCase
                         'id'        => CustomObjectRouteProvider::ROUTE_LIST,
                         'route'     => CustomObjectRouteProvider::ROUTE_LIST,
                         'access'    => 'custom_objects:custom_objects:view',
-                        'iconClass' => 'fa-list-alt',
+                        'iconClass' => 'ri-list-check',
                     ],
                 ],
             ]);

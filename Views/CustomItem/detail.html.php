@@ -39,7 +39,7 @@ $view['slots']->set('actions', $view->render('MauticCoreBundle:Helper:page_actio
                             <tr>
                                 <th><?php echo $view->escape($fieldValue->getCustomField()->getName()); ?></th>
                                 <td>
-                                    <?php echo $view->render('CustomObjectsBundle:CustomField:value.html.php', ['fieldValue'  => $fieldValue]); ?>
+                                    <?php echo $view->render('@MauticCustomObjects/CustomField/value.html.php', ['fieldValue'  => $fieldValue]); ?>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -70,7 +70,7 @@ $view['slots']->set('actions', $view->render('MauticCoreBundle:Helper:page_actio
                             <div class="panel-body box-layout">
                                 <div class="col-md-3 va-m">
                                     <h5 class="text-white dark-md fw-sb mb-xs">
-                                        <span class="fa fa-line-chart"></span>
+                                        <span class="ri-line-chart-line"></span>
                                         <?php echo $view['translator']->trans('custom.item.links.in.time'); ?>
                                     </h5>
                                 </div>

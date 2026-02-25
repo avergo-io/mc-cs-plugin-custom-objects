@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -13,6 +19,7 @@ class TokenFormatter
     public const AND_LIST_FORMAT     = 'and-list';
     public const BULLET_LIST_FORMAT  = 'bullet-list';
     public const ORDERED_LIST_FORMAT = 'ordered-list';
+    public const TABLE_FORMAT        = 'table';
 
     /**
      * Key = Name of a format
@@ -24,6 +31,7 @@ class TokenFormatter
         self::AND_LIST_FORMAT     => 'formatAndList',
         self::BULLET_LIST_FORMAT  => 'formatBulletList',
         self::ORDERED_LIST_FORMAT => 'formatOrderedList',
+        self::TABLE_FORMAT        => 'formatTable',
     ];
 
     /**
@@ -40,8 +48,6 @@ class TokenFormatter
         }
 
         $method = self::FORMATS[$format];
-
-        asort($values);
 
         return $this->$method(
             $this->removeEmptyValues(
@@ -115,11 +121,68 @@ class TokenFormatter
 
         $list = "<$tag>";
         foreach ($values as $item) {
-            $list .= '<li>'.$item.'</li>';
+            // Escape HTML to prevent XSS
+            $list .= '<li>'.htmlspecialchars($item, ENT_QUOTES | ENT_HTML5, 'UTF-8').'</li>';
         }
         $list .= "</$tag>";
 
         return $list;
+    }
+
+    private function formatTable(array $values): string
+    {
+        if (0 === count($values)) {
+            return '';
+        }
+
+        $table = '<table style="border-collapse:collapse;width:100%">';
+        foreach ($values as $item) {
+            $table .= '<tr><td style="border:1px solid #ddd;padding:8px">'
+                .htmlspecialchars($item, ENT_QUOTES | ENT_HTML5, 'UTF-8')
+                .'</td></tr>';
+        }
+        $table .= '</table>';
+
+        return $table;
+    }
+
+    /**
+     * Build an HTML table from structured (multi-field) data with column headers.
+     *
+     * @param array<int, array<string, string>> $structuredData  Rows of field_alias => value
+     * @param array<string, string>             $fieldLabels     field_alias => display label
+     */
+    public function formatStructuredTable(array $structuredData, array $fieldLabels): string
+    {
+        if (empty($structuredData)) {
+            return '';
+        }
+
+        $html = '<table style="border-collapse:collapse;width:100%;font-family:Arial,sans-serif">';
+
+        // Header row
+        if (!empty($fieldLabels)) {
+            $html .= '<thead><tr>';
+            foreach ($fieldLabels as $label) {
+                $html .= '<th style="border:1px solid #ddd;padding:8px;background-color:#f2f2f2;text-align:left">'
+                    .htmlspecialchars($label, ENT_QUOTES | ENT_HTML5, 'UTF-8').'</th>';
+            }
+            $html .= '</tr></thead>';
+        }
+
+        // Data rows
+        $html .= '<tbody>';
+        foreach ($structuredData as $row) {
+            $html .= '<tr>';
+            foreach ($row as $cellValue) {
+                $html .= '<td style="border:1px solid #ddd;padding:8px">'
+                    .htmlspecialchars((string) $cellValue, ENT_QUOTES | ENT_HTML5, 'UTF-8').'</td>';
+            }
+            $html .= '</tr>';
+        }
+        $html .= '</tbody></table>';
+
+        return $html;
     }
 
     private function removeEmptyValues(array $values): array

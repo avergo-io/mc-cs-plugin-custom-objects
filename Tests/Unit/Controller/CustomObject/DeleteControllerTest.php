@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -20,7 +26,7 @@ use MauticPlugin\CustomObjectsBundle\Tests\Unit\Controller\ControllerTestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class DeleteControllerTest extends ControllerTestCase
 {
@@ -76,8 +82,7 @@ class DeleteControllerTest extends ControllerTestCase
         $this->request->method('getRequestUri')->willReturn('https://a.b');
         $sessionProviderFactory->method('createObjectProvider')->willReturn($this->sessionProvider);
 
-        $this->translator = $this->createMock(TranslatorInterface::class);
-        $this->deleteController->setTranslator($this->translator);
+        $this->translator = $this->createMock(Translator::class);
 
         $this->leadListIndex = 1;
     }

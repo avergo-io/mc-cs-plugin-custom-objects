@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -30,7 +36,7 @@ class CustomItemPostSaveSubscriber implements EventSubscriberInterface
         $this->requestStack    = $requestStack;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             CustomItemEvents::ON_CUSTOM_ITEM_POST_SAVE => 'postSave',

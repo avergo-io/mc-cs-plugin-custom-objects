@@ -1,14 +1,20 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Tests\Unit\EventListener;
 
-use Mautic\CoreBundle\Templating\Helper\AssetsHelper;
+use Mautic\CoreBundle\Twig\Helper\AssetsHelper;
 use MauticPlugin\CustomObjectsBundle\EventListener\AssetsSubscriber;
 use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Event\GetResponseEvent;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 class AssetsSubscriberTest extends \PHPUnit\Framework\TestCase
 {
@@ -28,7 +34,7 @@ class AssetsSubscriberTest extends \PHPUnit\Framework\TestCase
 
         $this->assetsHelper     = $this->createMock(AssetsHelper::class);
         $this->configProvider   = $this->createMock(ConfigProvider::class);
-        $this->getResponseEvent = $this->createMock(GetResponseEvent::class);
+        $this->getResponseEvent = $this->createMock(RequestEvent::class);
         $this->request          = $this->createMock(Request::class);
         $this->assetsSubscriber = new AssetsSubscriber($this->assetsHelper, $this->configProvider);
     }
@@ -40,7 +46,7 @@ class AssetsSubscriberTest extends \PHPUnit\Framework\TestCase
             ->willReturn(false);
 
         $this->getResponseEvent->expects($this->never())
-            ->method('isMasterRequest');
+            ->method('isMainRequest');
 
         $this->assetsHelper->expects($this->never())
             ->method('addStylesheet');
@@ -55,7 +61,7 @@ class AssetsSubscriberTest extends \PHPUnit\Framework\TestCase
             ->willReturn(true);
 
         $this->getResponseEvent->expects($this->once())
-            ->method('isMasterRequest')
+            ->method('isMainRequest')
             ->willReturn(true);
 
         $this->getResponseEvent->expects($this->once())
@@ -79,7 +85,7 @@ class AssetsSubscriberTest extends \PHPUnit\Framework\TestCase
             ->willReturn(true);
 
         $this->getResponseEvent->expects($this->once())
-            ->method('isMasterRequest')
+            ->method('isMainRequest')
             ->willReturn(true);
 
         $this->getResponseEvent->expects($this->once())

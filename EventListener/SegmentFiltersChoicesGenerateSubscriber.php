@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -16,7 +22,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomFieldTypeProvider;
 use MauticPlugin\CustomObjectsBundle\Repository\CustomObjectRepository;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SegmentFiltersChoicesGenerateSubscriber implements EventSubscriberInterface
 {
@@ -74,55 +80,55 @@ class SegmentFiltersChoicesGenerateSubscriber implements EventSubscriberInterfac
 
         $fieldTypes = $this->fieldTypeProvider->getKeyTypeMapping();
 
-        $criteria = new Criteria(Criteria::expr()->eq('isPublished', 1));
+        // Use eager loading to eliminate N+1 query pattern (PERF-008)
+        $customObjects = $this->customObjectRepository->findAllWithFieldsAndOptions();
 
-        $this->customObjectRepository->matching($criteria)->map(
-            function (CustomObject $customObject) use ($event, $fieldTypes): void {
+        /** @var CustomObject $customObject */
+        foreach ($customObjects as $customObject) {
+            $event->addChoice(
+                'custom_object',
+                'cmo_'.$customObject->getId(),
+                [
+                    'label'      => $customObject->getName().' '.$this->translator->trans('custom.item.name.label'),
+                    'properties' => ['type' => 'text'],
+                    'operators'  => $this->typeOperatorProvider->getOperatorsForFieldType('text'),
+                    'object'     => $customObject->getId(),
+                ]
+            );
+
+            /** @var CustomField $customField */
+            foreach ($customObject->getCustomFields() as $customField) {
+                if ($customField->getType() === $fieldTypes[HiddenType::NAME]) {
+                    // We don't want to show hidden types in filter list
+                    continue;
+                }
+
+                if (method_exists($this->typeOperatorProvider, 'getContext') &&
+                    'segment' === $this->typeOperatorProvider->getContext() &&
+                    method_exists($customField->getTypeObject(), 'getOperatorsForSegment')
+                ) {
+                    $allowedOperators = $customField->getTypeObject()->getOperatorsForSegment();
+                } else {
+                    $allowedOperators = $customField->getTypeObject()->getOperators();
+                }
+
+                $typeOperators = $this->typeOperatorProvider->getOperatorsForFieldType($customField->getType());
+                $availableOperators = array_flip($typeOperators);
+                $operators = array_intersect_key($availableOperators, $allowedOperators);
+                $operators = array_flip($operators);
+
                 $event->addChoice(
                     'custom_object',
-                    'cmo_'.$customObject->getId(),
+                    'cmf_'.$customField->getId(),
                     [
-                        'label'      => $customObject->getName().' '.$this->translator->trans('custom.item.name.label'),
-                        'properties' => ['type' => 'text'],
-                        'operators'  => $this->typeOperatorProvider->getOperatorsForFieldType('text'),
-                        'object'     => $customObject->getId(),
+                        'label'      => $customField->getCustomObject()->getName().' : '.$customField->getLabel(),
+                        'properties' => $this->getFieldProperties($customField),
+                        'operators'  => $operators,
+                        'object'     => $customField->getId(),
                     ]
                 );
-
-                /** @var CustomField $customField */
-                foreach ($customObject->getCustomFields()->getIterator() as $customField) {
-                    if ($customField->getType() === $fieldTypes[HiddenType::NAME]) {
-                        // We don't want to show hidden types in filter list
-                        continue;
-                    }
-
-                    if (method_exists($this->typeOperatorProvider, 'getContext') &&
-                        'segment' === $this->typeOperatorProvider->getContext() &&
-                        method_exists($customField->getTypeObject(), 'getOperatorsForSegment')
-                    ) {
-                        $allowedOperators = $customField->getTypeObject()->getOperatorsForSegment();
-                    } else {
-                        $allowedOperators = $customField->getTypeObject()->getOperators();
-                    }
-
-                    $typeOperators = $this->typeOperatorProvider->getOperatorsForFieldType($customField->getType());
-                    $availableOperators = array_flip($typeOperators);
-                    $operators = array_intersect_key($availableOperators, $allowedOperators);
-                    $operators = array_flip($operators);
-
-                    $event->addChoice(
-                        'custom_object',
-                        'cmf_'.$customField->getId(),
-                        [
-                            'label'      => $customField->getCustomObject()->getName().' : '.$customField->getLabel(),
-                            'properties' => $this->getFieldProperties($customField),
-                            'operators'  => $operators,
-                            'object'     => $customField->getId(),
-                        ]
-                    );
-                }
             }
-        );
+        }
     }
 
     /**

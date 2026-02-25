@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -232,6 +238,111 @@ class CustomItemRepositoryTest extends TestCase
 
         Assert::assertSame('SELECT WHERE CustomItem.id NOT IN(SELECT IDENTITY(lower.customItemLower) FROM MauticPlugin\CustomObjectsBundle\Entity\CustomItemXrefCustomItem lower WHERE lower.customItemHigher = :customItemId) AND CustomItem.id NOT IN(SELECT IDENTITY(higher.customItemHigher) FROM MauticPlugin\CustomObjectsBundle\Entity\CustomItemXrefCustomItem lower, MauticPlugin\CustomObjectsBundle\Entity\CustomItemXrefCustomItem higher WHERE higher.customItemLower = :customItemId)', $queryBuilder->getDQL());
         Assert::assertSame($customItemId, $queryBuilder->getParameter('customItemId')->getValue());
+    }
+
+    public function testCountItemsLinkedToContactsWithEmptyArray(): void
+    {
+        $result = $this->customItemRepository->countItemsLinkedToContacts(
+            $this->customObject,
+            []
+        );
+
+        Assert::assertSame([], $result);
+    }
+
+    public function testCountItemsLinkedToContactsReturnsIndexedArray(): void
+    {
+        $contactIds = [1, 2, 3];
+        $customObjectId = 10;
+        $queryResults = [
+            ['contact_id' => 1, 'item_count' => 5],
+            ['contact_id' => 2, 'item_count' => 3],
+            ['contact_id' => 3, 'item_count' => 0],
+        ];
+
+        $this->customObject->expects($this->once())
+            ->method('getId')
+            ->willReturn($customObjectId);
+
+        $this->mockQueryBuilder();
+        $this->queryBuilder->expects($this->once())
+            ->method('join')
+            ->willReturnSelf();
+        $this->queryBuilder->expects($this->once())
+            ->method('groupBy')
+            ->with('contactReference.contact')
+            ->willReturnSelf();
+        $this->queryBuilder->method('where')->willReturnSelf();
+        $this->queryBuilder->method('andWhere')->willReturnSelf();
+        $this->queryBuilder->method('setParameter')->willReturnSelf();
+
+        $this->query->expects($this->once())
+            ->method('getArrayResult')
+            ->willReturn($queryResults);
+
+        $result = $this->customItemRepository->countItemsLinkedToContacts(
+            $this->customObject,
+            $contactIds
+        );
+
+        Assert::assertSame([1 => 5, 2 => 3, 3 => 0], $result);
+    }
+
+    public function testGetItemsLinkedToContactsWithEmptyArray(): void
+    {
+        $result = $this->customItemRepository->getItemsLinkedToContacts(
+            $this->customObject,
+            []
+        );
+
+        Assert::assertSame([], $result);
+    }
+
+    public function testGetItemsLinkedToContactsReturnsIndexedResults(): void
+    {
+        $contactIds = [10, 20];
+        
+        // Create mock items and contact references
+        $mockContact1 = $this->createMock(Lead::class);
+        $mockContact1->method('getId')->willReturn(10);
+        
+        $mockContact2 = $this->createMock(Lead::class);
+        $mockContact2->method('getId')->willReturn(20);
+
+        $mockXref1 = $this->createMock(CustomItemXrefContact::class);
+        $mockXref1->method('getContact')->willReturn($mockContact1);
+
+        $mockXref2 = $this->createMock(CustomItemXrefContact::class);
+        $mockXref2->method('getContact')->willReturn($mockContact2);
+
+        $mockItem1 = $this->createMock(CustomItem::class);
+        $mockItem1->method('getContactReferences')->willReturn([$mockXref1]);
+
+        $mockItem2 = $this->createMock(CustomItem::class);
+        $mockItem2->method('getContactReferences')->willReturn([$mockXref2]);
+
+        $queryResults = [$mockItem1, $mockItem2];
+
+        $this->mockQueryBuilder();
+        $this->queryBuilder->method('join')->willReturnSelf();
+        $this->queryBuilder->method('where')->willReturnSelf();
+        $this->queryBuilder->method('andWhere')->willReturnSelf();
+        $this->queryBuilder->method('setParameter')->willReturnSelf();
+
+        $this->query->expects($this->once())
+            ->method('getResult')
+            ->willReturn($queryResults);
+
+        $result = $this->customItemRepository->getItemsLinkedToContacts(
+            $this->customObject,
+            $contactIds
+        );
+
+        Assert::assertIsArray($result);
+        Assert::assertArrayHasKey(10, $result);
+        Assert::assertArrayHasKey(20, $result);
+        Assert::assertContains($mockItem1, $result[10]);
+        Assert::assertContains($mockItem2, $result[20]);
     }
 
     private function mockQueryBuilder(): void

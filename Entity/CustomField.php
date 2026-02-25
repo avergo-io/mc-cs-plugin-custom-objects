@@ -1,17 +1,28 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Entity;
 
-use ApiPlatform\Core\Annotation\ApiFilter;
-use ApiPlatform\Core\Annotation\ApiProperty;
-use ApiPlatform\Core\Annotation\ApiResource;
-use ApiPlatform\Core\Annotation\ApiSubresource;
-use ApiPlatform\Core\Bridge\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\ORM\Mapping\JoinColumn;
@@ -35,24 +46,20 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
 
-/**
- * @ApiResource(
- *     collectionOperations={
- *          "get"={"security"="'custom_objects:custom_fields:viewother'"},
- *          "post"={"security"="'custom_objects:custom_fields:create'"}
- *     },
- *     itemOperations={
- *          "get"={"security"="'custom_objects:custom_fields:view'"},
- *          "put"={"security"="'custom_objects:custom_fields:edit'"},
- *          "patch"={"security"="'custom_objects:custom_fields:edit'"},
- *          "delete"={"security"="'custom_objects:custom_fields:delete'"}
- *     },
- *     shortName="custom_fields",
- *     normalizationContext={"groups"={"custom_field:read"}, "swagger_definition_name"="Read"},
- *     denormalizationContext={"groups"={"custom_field:write"}, "swagger_definition_name"="Write"}
- * )
- * @ApiFilter(SearchFilter::class, properties={"alias": "partial"})
- */
+#[ApiResource(
+    operations: [
+        new GetCollection(security: "'custom_objects:custom_fields:viewother'"),
+        new Post(security: "'custom_objects:custom_fields:create'"),
+        new Get(security: "'custom_objects:custom_fields:view'"),
+        new Put(security: "'custom_objects:custom_fields:edit'"),
+        new Patch(security: "'custom_objects:custom_fields:edit'"),
+        new Delete(security: "'custom_objects:custom_fields:delete'"),
+    ],
+    shortName: 'custom_fields',
+    normalizationContext: ['groups' => ['custom_field:read'], 'swagger_definition_name' => 'Read'],
+    denormalizationContext: ['groups' => ['custom_field:write'], 'swagger_definition_name' => 'Write']
+)]
+#[ApiFilter(SearchFilter::class, properties: ['alias' => 'partial'])]
 class CustomField extends FormEntity implements UniqueEntityInterface, UuidInterface
 {
     use UuidTrait;
@@ -62,78 +69,70 @@ class CustomField extends FormEntity implements UniqueEntityInterface, UuidInter
 
     /**
      * @var int|null
-     * @Groups({"custom_field:read", "custom_object:read"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="int",
-     *             "nullable"=false,
-     *             "example"="42"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_field:read', 'custom_object:read'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'int',
+            'nullable' => false,
+            'example' => 42
+        ]
+    )]
     private $id;
 
     /**
      * @var string|null
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="string",
-     *             "maxLength"=191,
-     *             "nullable"=false,
-     *             "example"="City"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'string',
+            'maxLength' => 191,
+            'nullable' => false,
+            'example' => 'City'
+        ]
+    )]
     private $label;
 
     /**
      * @var string|null
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="string",
-     *             "maxLength"=191,
-     *             "nullable"=false,
-     *             "example"="city"
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'string',
+            'maxLength' => 191,
+            'nullable' => false,
+            'example' => 'city'
+        ]
+    )]
     private $alias;
 
     /**
      * @var string|null
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="string",
-     *             "maxLength"=191,
-     *             "nullable"=false,
-     *             "example"="text",
-     *             "enum"={
-     *                 "checkbox_group",
-     *                 "country",
-     *                 "datetime",
-     *                 "date",
-     *                 "email",
-     *                 "hidden",
-     *                 "int",
-     *                 "multiselect",
-     *                 "phone",
-     *                 "radio_group",
-     *                 "select"
-     *             }
-     *         }
-     *     }
-     * )
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'string',
+            'maxLength' => 191,
+            'nullable' => false,
+            'example' => 'text',
+            'enum' => [
+                'checkbox_group',
+                'country',
+                'datetime',
+                'date',
+                'email',
+                'hidden',
+                'int',
+                'multiselect',
+                'phone',
+                'radio_group',
+                'select'
+            ]
+        ]
+    )]
     private $type;
 
     /**
@@ -144,52 +143,49 @@ class CustomField extends FormEntity implements UniqueEntityInterface, UuidInter
     /**
      * @ManyToOne(targetEntity="CustomObject", inversedBy="customFields")
      * @JoinColumn(name="custom_object_id", referencedColumnName="id")
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
      *
      * @var CustomObject|null
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
     private $customObject;
 
     /**
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
-     * @ApiProperty(
-     *     attributes={
-     *         "openapi_context"={
-     *             "type"="integer",
-     *             "nullable"=true,
-     *             "example"=42
-     *         }
-     *     }
-     * )
-     *
      * @var int|null
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
+    #[ApiProperty(
+        openapiContext: [
+            'type' => 'integer',
+            'nullable' => true,
+            'example' => 42
+        ]
+    )]
     private $order;
 
     /**
      * @var bool
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
     private $required = false;
 
     /**
      * @var mixed
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
     private $defaultValue;
 
     /**
      * @var Collection|CustomFieldOption[]
      * @OneToMany(targetEntity="CustomFieldOption", mappedBy="customField")
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
      * @ApiSubresource()
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
     private $options;
 
     /**
      * @var Params|string[]
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
      */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
     private $params;
 
     /**
@@ -202,9 +198,7 @@ class CustomField extends FormEntity implements UniqueEntityInterface, UuidInter
      */
     private $showInContactDetailList = true;
 
-    /**
-     * @Groups({"custom_field:read", "custom_field:write", "custom_object:read", "custom_object:write"})
-     */
+    #[Groups(['custom_field:read', 'custom_field:write', 'custom_object:read', 'custom_object:write'])]
     private bool $isUniqueIdentifier = false;
 
     private bool $wasChangeIsUniqueIdentifier = false;
@@ -255,20 +249,20 @@ class CustomField extends FormEntity implements UniqueEntityInterface, UuidInter
             ->build();
 
         $builder->addId();
-        $builder->addField('label', Type::STRING);
-        $builder->addField('alias', Type::STRING);
-        $builder->addField('type', Type::STRING);
+        $builder->addField('label', Types::STRING);
+        $builder->addField('alias', Types::STRING);
+        $builder->addField('type', Types::STRING);
         $builder->createField('order', 'integer')
             ->columnName('field_order')
             ->nullable()
             ->build();
 
-        $builder->createField('required', Type::BOOLEAN)
+        $builder->createField('required', Types::BOOLEAN)
             ->columnName('required')
             ->option('default', false)
             ->build();
 
-        $builder->createField('defaultValue', Type::STRING)
+        $builder->createField('defaultValue', Types::STRING)
             ->columnName('default_value')
             ->nullable()
             ->build();
@@ -280,17 +274,17 @@ class CustomField extends FormEntity implements UniqueEntityInterface, UuidInter
             ->fetchExtraLazy()
             ->build();
 
-        $builder->createField('params', Type::JSON_ARRAY)
+        $builder->createField('params', Types::JSON)
             ->columnName('params')
             ->nullable()
             ->build();
 
-        $builder->createField('showInCustomObjectDetailList', Type::BOOLEAN)
+        $builder->createField('showInCustomObjectDetailList', Types::BOOLEAN)
             ->columnName('show_in_custom_object_detail_list')
             ->option('default', true)
             ->build();
 
-        $builder->createField('showInContactDetailList', Type::BOOLEAN)
+        $builder->createField('showInContactDetailList', Types::BOOLEAN)
             ->columnName('show_in_contact_detail_list')
             ->option('default', true)
             ->build();
@@ -654,43 +648,25 @@ class CustomField extends FormEntity implements UniqueEntityInterface, UuidInter
         return $placeholder;
     }
 
-    /**
-     * @Groups({"custom_field:read", "custom_object:read"})
-     *
-     * @return bool
-     */
+    #[Groups(['custom_field:read', 'custom_object:read'])]
     public function getIsPublished()
     {
         return parent::getIsPublished();
     }
 
-    /**
-     * @Groups({"custom_field:read", "custom_object:read"})
-     *
-     * @return \DateTime
-     */
+    #[Groups(['custom_field:read', 'custom_object:read'])]
     public function getDateAdded()
     {
         return parent::getDateAdded();
     }
 
-    /**
-     * @Groups({"custom_field:read", "custom_object:read"})
-     *
-     * @return \DateTime
-     */
+    #[Groups(['custom_field:read', 'custom_object:read'])]
     public function getDateModified()
     {
         return parent::getDateModified();
     }
 
-    /**
-     * @Groups({"custom_field:write", "custom_object:write"})
-     *
-     * @param bool $isPublished
-     *
-     * @return $this
-     */
+    #[Groups(['custom_field:write', 'custom_object:write'])]
     public function setIsPublished($isPublished)
     {
         parent::setIsPublished($isPublished);

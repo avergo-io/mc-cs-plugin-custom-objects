@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -15,7 +21,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\SessionProviderFactory;
 use MauticPlugin\CustomObjectsBundle\Repository\CustomItemRepository;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CustomItemTabSubscriberTest extends TestCase
 {
@@ -105,8 +111,8 @@ class CustomItemTabSubscriberTest extends TestCase
         $this->customContentEvent
             ->method('checkContext')
             ->withConsecutive(
-                ['CustomObjectsBundle:CustomItem:detail.html.php', 'tabs'],
-                ['CustomObjectsBundle:CustomItem:detail.html.php', 'tabs.content']
+                ['@MauticCustomObjects/CustomItem/detail.html.twig', 'tabs'],
+                ['@MauticCustomObjects/CustomItem/detail.html.twig', 'tabs.content']
             )
             ->willReturnOnConsecutiveCalls(true, false);
 
@@ -118,7 +124,7 @@ class CustomItemTabSubscriberTest extends TestCase
             ->method('addTemplate')
             ->withConsecutive(
                 [
-                    'CustomObjectsBundle:SubscribedEvents/Tab:link.html.php',
+                    '@MauticCustomObjects/SubscribedEvents/Tab/link.html.twig',
                     [
                         'count' => 13,
                         'title' => 'Object A',
@@ -126,7 +132,7 @@ class CustomItemTabSubscriberTest extends TestCase
                     ],
                 ],
                 [
-                    'CustomObjectsBundle:SubscribedEvents/Tab:modal.html.php',
+                    '@MauticCustomObjects/SubscribedEvents/Tab/modal.html.twig',
                 ]
             );
 
@@ -158,8 +164,8 @@ class CustomItemTabSubscriberTest extends TestCase
         $this->customContentEvent
             ->method('checkContext')
             ->withConsecutive(
-                ['CustomObjectsBundle:CustomItem:detail.html.php', 'tabs'],
-                ['CustomObjectsBundle:CustomItem:detail.html.php', 'tabs.content']
+                ['@MauticCustomObjects/CustomItem/detail.html.twig', 'tabs'],
+                ['@MauticCustomObjects/CustomItem/detail.html.twig', 'tabs.content']
             )
             ->willReturn(true, false);
 
@@ -169,7 +175,7 @@ class CustomItemTabSubscriberTest extends TestCase
 
         $this->customContentEvent->expects($this->once())
             ->method('addTemplate')
-            ->with('CustomObjectsBundle:SubscribedEvents/Tab:modal.html.php');
+            ->with('@MauticCustomObjects/SubscribedEvents/Tab/modal.html.twig');
 
         $this->customObjectModel->expects($this->once())
             ->method('getMasterCustomObjects')
@@ -194,8 +200,8 @@ class CustomItemTabSubscriberTest extends TestCase
         $this->customContentEvent
             ->method('checkContext')
             ->withConsecutive(
-                ['CustomObjectsBundle:CustomItem:detail.html.php', 'tabs'],
-                ['CustomObjectsBundle:CustomItem:detail.html.php', 'tabs.content']
+                ['@MauticCustomObjects/CustomItem/detail.html.twig', 'tabs'],
+                ['@MauticCustomObjects/CustomItem/detail.html.twig', 'tabs.content']
             )
             ->willReturn(false, true);
 

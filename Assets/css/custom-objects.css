@@ -1,4 +1,4 @@
-.fa.form-control-feedback {
+.form-control-feedback[class*="ri-"] {
     line-height: 32px;
     right: 15px;
 }

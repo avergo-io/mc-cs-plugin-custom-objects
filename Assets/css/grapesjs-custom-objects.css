@@ -1,0 +1,762 @@
+/**
+ * GrapesJS Custom Objects Plugin - Styles
+ *
+ * Styles for the Custom Objects email builder integration.
+ * Follows Mautic's GrapesJS builder theme (dark sidebar, light modals).
+ */
+
+/* ==========================================================================
+   Base Button Styles
+   ========================================================================== */
+
+.co-btn {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.co-btn-primary {
+  color: #fff;
+  background-color: #4e5e9e;
+  border-color: #4e5e9e;
+}
+
+.co-btn-primary:hover {
+  background-color: #3d4d8d;
+  border-color: #3d4d8d;
+}
+
+.co-btn-cancel {
+  color: #333;
+  background-color: #e6e6e6;
+  border-color: #ccc;
+}
+
+.co-btn-cancel:hover {
+  background-color: #d4d4d4;
+  border-color: #bbb;
+}
+
+.co-btn-configure-filters {
+  color: #fff;
+  background-color: #5a6abf;
+  border-color: #5a6abf;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.co-btn-configure-filters:hover {
+  background-color: #4a5aaf;
+}
+
+.co-btn-add-filter {
+  color: #4e5e9e;
+  background-color: transparent;
+  border-color: #4e5e9e;
+  margin-top: 8px;
+}
+
+.co-btn-add-filter:hover {
+  color: #fff;
+  background-color: #4e5e9e;
+}
+
+.co-btn-remove-filter {
+  color: #d9534f;
+  background: none;
+  border: none;
+  font-size: 18px;
+  padding: 2px 6px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.co-btn-remove-filter:hover {
+  color: #c9302c;
+}
+
+.co-btn-refresh {
+  color: #5a6abf;
+  background: none;
+  border: 1px solid #5a6abf;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.co-btn-refresh:hover {
+  color: #fff;
+  background-color: #5a6abf;
+}
+
+/* ==========================================================================
+   Trait Panel - Object & Field Selectors (GrapesJS dark sidebar)
+   ========================================================================== */
+
+.co-object-selector-wrapper,
+.co-field-selector-wrapper {
+  width: 100%;
+}
+
+.co-object-selector,
+.co-field-selector {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: #ddd;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  outline: none;
+}
+
+.co-object-selector:focus,
+.co-field-selector:focus {
+  border-color: #5a6abf;
+}
+
+.co-object-selector option,
+.co-field-selector option {
+  color: #333;
+  background-color: #fff;
+}
+
+/* ==========================================================================
+   Trait Panel - Filter Builder Trait
+   ========================================================================== */
+
+.co-filter-builder-trait {
+  width: 100%;
+}
+
+.co-where-display {
+  font-size: 11px;
+  color: #aaa;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 4px 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   Trait Panel - Conditional Display Trait
+   ========================================================================== */
+
+.co-conditional-display-trait {
+  width: 100%;
+}
+
+.co-conditional-select {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: #ddd;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  outline: none;
+}
+
+.co-conditional-select option {
+  color: #333;
+  background-color: #fff;
+}
+
+.co-conditional-custom {
+  margin-top: 6px;
+}
+
+.co-conditional-custom-input {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: #ddd;
+  background-color: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  outline: none;
+}
+
+.co-conditional-custom-input:focus {
+  border-color: #5a6abf;
+}
+
+/* Conditional indicator overlay on components in the canvas */
+.co-conditional-indicator {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  color: #fff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.co-conditional-has-items .co-conditional-indicator {
+  background-color: rgba(92, 184, 92, 0.8);
+}
+
+.co-conditional-no-items .co-conditional-indicator {
+  background-color: rgba(240, 173, 78, 0.8);
+}
+
+.co-conditional-custom .co-conditional-indicator {
+  background-color: rgba(91, 192, 222, 0.8);
+}
+
+/* ==========================================================================
+   Modal Buttons
+   ========================================================================== */
+
+.co-modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid #e5e5e5;
+}
+
+/* ==========================================================================
+   Filter Builder Modal
+   ========================================================================== */
+
+.co-filter-builder-modal {
+  padding: 16px;
+  min-width: 500px;
+  max-width: 700px;
+}
+
+.co-filter-builder {
+  margin-bottom: 16px;
+}
+
+.co-filter-match-mode {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.co-match-mode-select {
+  padding: 4px 8px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  margin-left: 4px;
+}
+
+.co-filters-container {
+  margin-bottom: 12px;
+}
+
+.co-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 8px;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 3px;
+}
+
+.co-filter-field,
+.co-filter-operator {
+  padding: 4px 8px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.co-filter-field {
+  flex: 2;
+  min-width: 0;
+}
+
+.co-filter-operator {
+  flex: 1.5;
+  min-width: 0;
+}
+
+.co-filter-value {
+  flex: 2;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+
+.co-filter-value-range {
+  display: flex;
+  gap: 4px;
+  flex: 2;
+}
+
+.co-filter-value-range-start,
+.co-filter-value-range-end {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+
+.co-filter-separator {
+  text-align: center;
+  font-size: 11px;
+  color: #999;
+  text-transform: uppercase;
+  padding: 2px 0;
+}
+
+.co-filter-preview {
+  margin-top: 12px;
+  padding: 10px;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+}
+
+.co-filter-preview-label {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.co-filter-preview-code {
+  display: block;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+  color: #333;
+  word-break: break-all;
+}
+
+.co-filter-count-preview {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.co-filter-count-text {
+  color: #666;
+}
+
+.co-filter-count-loading {
+  color: #999;
+  font-style: italic;
+}
+
+.co-filter-count-success {
+  color: #3c763d;
+}
+
+.co-filter-count-error {
+  color: #a94442;
+}
+
+.co-filter-error {
+  color: #a94442;
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+/* ==========================================================================
+   Preview Panel Modal
+   ========================================================================== */
+
+.co-preview-panel {
+  padding: 16px;
+  min-width: 500px;
+}
+
+.co-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.co-preview-contact-selector {
+  margin-bottom: 16px;
+}
+
+.co-preview-wrapper {
+  border: 1px solid #e5e5e5;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.co-preview-label {
+  font-size: 11px;
+  color: #666;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.co-preview-content {
+  padding: 16px;
+  min-height: 80px;
+}
+
+.co-preview-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+  font-style: italic;
+}
+
+.co-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e5e5e5;
+  border-top-color: #5a6abf;
+  border-radius: 50%;
+  animation: co-spin 0.6s linear infinite;
+}
+
+@keyframes co-spin {
+  to { transform: rotate(360deg); }
+}
+
+.co-preview-loading-state {
+  background: #fafafa;
+}
+
+.co-preview-result {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.co-preview-meta {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.co-preview-item-count {
+  font-size: 12px;
+  color: #666;
+}
+
+.co-preview-success {
+  background: #fff;
+}
+
+.co-preview-error {
+  color: #a94442;
+  font-size: 13px;
+}
+
+.co-preview-error-state {
+  background: #fdf7f7;
+}
+
+.co-preview-token-info {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  border-radius: 3px;
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+  color: #666;
+  word-break: break-all;
+}
+
+/* ==========================================================================
+   Contact Selector
+   ========================================================================== */
+
+.co-contact-selector {
+  position: relative;
+}
+
+.co-contact-search {
+  margin-bottom: 4px;
+}
+
+.co-contact-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  outline: none;
+}
+
+.co-contact-search-input:focus {
+  border-color: #5a6abf;
+  box-shadow: 0 0 0 2px rgba(90, 106, 191, 0.15);
+}
+
+.co-contact-search-input::placeholder {
+  color: #999;
+}
+
+.co-contact-results {
+  position: absolute;
+  z-index: 1000;
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.co-contact-result-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.co-contact-result-item:hover {
+  background-color: #f5f7ff;
+}
+
+.co-contact-result-item:last-child {
+  border-bottom: none;
+}
+
+.co-contact-name {
+  font-weight: 500;
+  font-size: 13px;
+  color: #333;
+}
+
+.co-contact-email {
+  font-size: 12px;
+  color: #666;
+}
+
+.co-contact-company {
+  font-size: 11px;
+  color: #999;
+}
+
+.co-contact-no-results,
+.co-contact-loading,
+.co-contact-error {
+  padding: 12px;
+  font-size: 13px;
+  color: #999;
+  text-align: center;
+}
+
+.co-contact-error {
+  color: #a94442;
+}
+
+.co-contact-selected {
+  margin-top: 8px;
+}
+
+.co-contact-card {
+  border: 1px solid #d0d0d0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.co-contact-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.co-contact-card-label {
+  font-size: 11px;
+  color: #666;
+  text-transform: uppercase;
+}
+
+.co-contact-card-clear {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #999;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.co-contact-card-clear:hover {
+  color: #d9534f;
+}
+
+.co-contact-card-body {
+  padding: 8px 10px;
+}
+
+.co-contact-card-name {
+  font-weight: 500;
+  font-size: 13px;
+  color: #333;
+}
+
+.co-contact-card-email {
+  font-size: 12px;
+  color: #666;
+}
+
+.co-contact-card-company {
+  font-size: 11px;
+  color: #999;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Canvas - Block Placeholders (in the email editor canvas)
+   ========================================================================== */
+
+.co-block {
+  position: relative;
+}
+
+.co-placeholder-empty {
+  display: block;
+  padding: 12px 16px;
+  background: #f8f8f8;
+  border: 2px dashed #ccc;
+  border-radius: 3px;
+  color: #999;
+  font-size: 13px;
+  text-align: center;
+}
+
+.co-placeholder-error {
+  display: block;
+  padding: 12px 16px;
+  background: #fdf7f7;
+  border: 2px dashed #d9534f;
+  border-radius: 3px;
+  color: #a94442;
+  font-size: 13px;
+  text-align: center;
+}
+
+.co-placeholder {
+  display: inline;
+  color: #5a6abf;
+  font-weight: 500;
+}
+
+.co-single-field {
+  display: inline;
+}
+
+.co-multi-field {
+  display: block;
+}
+
+.co-multi-field-placeholder {
+  padding: 12px 16px;
+  background: #f5f7ff;
+  border: 1px solid #b8c0e8;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   Canvas - Object List Layouts
+   ========================================================================== */
+
+/* Vertical list */
+.co-list-vertical {
+  display: block;
+}
+
+.co-list-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e5e5;
+  background: #fff;
+}
+
+.co-list-item:last-child {
+  border-bottom: none;
+}
+
+/* Horizontal card layout */
+.co-list-horizontal {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+
+.co-list-card {
+  min-width: 180px;
+  flex: 0 0 auto;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 3px;
+}
+
+/* Grid layout */
+.co-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.co-list-grid-item {
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 3px;
+}
+
+/* Field within list items */
+.co-field {
+  margin-bottom: 8px;
+}
+
+.co-field:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   GrapesJS Block Palette Icon
+   ========================================================================== */
+
+.gjs-block-custom-objects .gjs-block-label {
+  font-size: 11px;
+}

@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -10,6 +16,7 @@ use MauticPlugin\CustomObjectsBundle\Model\CustomObjectModel;
 use MauticPlugin\CustomObjectsBundle\Provider\ConfigProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomItemRouteProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomObjectRouteProvider;
+use MauticPlugin\CustomObjectsBundle\Provider\DataFeedRouteProvider;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class MenuSubscriber implements EventSubscriberInterface
@@ -67,7 +74,7 @@ class MenuSubscriber implements EventSubscriberInterface
                 'items'    => [
                     'custom.object.title' => [
                         'access'    => 'custom_objects:custom_objects:view',
-                        'iconClass' => 'fa-list-alt',
+                        'iconClass' => 'ri-stack-fill',
                         'id'        => 'mautic_custom_object_list',
                     ],
                 ],
@@ -101,7 +108,13 @@ class MenuSubscriber implements EventSubscriberInterface
                         'id'        => CustomObjectRouteProvider::ROUTE_LIST,
                         'route'     => CustomObjectRouteProvider::ROUTE_LIST,
                         'access'    => 'custom_objects:custom_objects:view',
-                        'iconClass' => 'fa-list-alt',
+                        'iconClass' => 'ri-stack-fill',
+                    ],
+                    'custom.data_feed.menu.title' => [
+                        'id'        => DataFeedRouteProvider::ROUTE_LIST,
+                        'route'     => DataFeedRouteProvider::ROUTE_LIST,
+                        'access'    => 'custom_objects:custom_objects:view',
+                        'iconClass' => 'ri-rss-line',
                     ],
                 ],
             ]

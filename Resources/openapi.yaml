@@ -1,0 +1,714 @@
+openapi: 3.0.3
+info:
+  title: Custom Objects GrapesJS API
+  description: |
+    API endpoints for the Custom Objects GrapesJS email builder integration.
+    These endpoints power the drag-and-drop email builder with Custom Object data,
+    including token preview, validation, AI assistance, and GDPR compliance.
+  version: 0.3.0
+  contact:
+    name: Custom Objects Plugin
+  license:
+    name: Proprietary
+
+servers:
+  - url: /s
+    description: Mautic admin area (session-authenticated)
+
+security:
+  - mauticSession: []
+  - csrfToken: []
+
+tags:
+  - name: Objects
+    description: Custom Object metadata
+  - name: Tokens
+    description: Token preview and validation
+  - name: Data Feeds
+    description: External data feed management
+  - name: External Content
+    description: External content fetching
+  - name: Preview
+    description: Subscriber-specific email preview
+  - name: AI Assistant
+    description: Intelligent token suggestions and content analysis
+  - name: GDPR
+    description: GDPR compliance endpoints (SAR export, erasure, inventory)
+  - name: BI Connector
+    description: Business intelligence metrics and export
+  - name: Health
+    description: System health checks
+
+paths:
+  /custom-objects/grapesjs-api/objects.json:
+    get:
+      tags: [Objects]
+      summary: List all published Custom Objects
+      operationId: listObjects
+      responses:
+        '200':
+          description: List of custom objects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  objects:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CustomObject'
+
+  /custom-objects/grapesjs-api/objects/{alias}/fields.json:
+    get:
+      tags: [Objects]
+      summary: List fields for a Custom Object
+      operationId: listFields
+      parameters:
+        - name: alias
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fields:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CustomField'
+
+  /custom-objects/grapesjs-api/preview.json:
+    post:
+      tags: [Tokens]
+      summary: Preview token rendering
+      operationId: previewToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+                  example: "{custom-object=products:name | limit=3}"
+                contactId:
+                  type: integer
+                  example: 1355
+      responses:
+        '200':
+          description: Rendered token preview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rendered:
+                    type: string
+                  items_found:
+                    type: integer
+
+  /custom-objects/grapesjs-api/validate-token.json:
+    post:
+      tags: [Tokens]
+      summary: Validate token syntax and field existence
+      operationId: validateToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: string
+
+  /custom-objects/grapesjs-api/count.json:
+    post:
+      tags: [Tokens]
+      summary: Count items matching token criteria
+      operationId: countItems
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                alias:
+                  type: string
+                contactId:
+                  type: integer
+      responses:
+        '200':
+          description: Item count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+
+  /custom-objects/grapesjs-api/contacts/search.json:
+    get:
+      tags: [Objects]
+      summary: Search contacts for preview
+      operationId: searchContacts
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matching contacts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        email:
+                          type: string
+
+  /custom-objects/grapesjs-api/external-content/preview.json:
+    get:
+      tags: [External Content]
+      summary: Preview external content fetch
+      operationId: previewExternalContent
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+        - name: cache
+          in: query
+          schema:
+            type: integer
+            default: 3600
+      responses:
+        '200':
+          description: Fetched and sanitized content
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  html:
+                    type: string
+                  cached:
+                    type: boolean
+
+  /custom-objects/grapesjs-api/data-feeds.json:
+    get:
+      tags: [Data Feeds]
+      summary: List all published data feeds
+      operationId: listDataFeeds
+      responses:
+        '200':
+          description: Data feeds list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feeds:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DataFeed'
+
+  /custom-objects/grapesjs-api/data-feeds/{alias}/fields.json:
+    get:
+      tags: [Data Feeds]
+      summary: Get field mapping for a data feed
+      operationId: getDataFeedFields
+      parameters:
+        - name: alias
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Field mapping
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fields:
+                    type: array
+                    items:
+                      type: string
+
+  /custom-objects/grapesjs-api/data-feeds/{alias}/preview.json:
+    get:
+      tags: [Data Feeds]
+      summary: Preview data feed contents
+      operationId: previewDataFeed
+      parameters:
+        - name: alias
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Data feed preview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+
+  /custom-objects/grapesjs-api/preview-subscriber.json:
+    post:
+      tags: [Preview]
+      summary: Preview email for a specific subscriber
+      operationId: previewForSubscriber
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contactId, html]
+              properties:
+                contactId:
+                  type: integer
+                  description: Contact ID to render email for
+                html:
+                  type: string
+                  description: Email HTML with tokens
+      responses:
+        '200':
+          description: Rendered email with error detection
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  html:
+                    type: string
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TokenError'
+                  tokens_resolved:
+                    type: integer
+                  tokens_total:
+                    type: integer
+                  has_errors:
+                    type: boolean
+                  contact:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email:
+                        type: string
+
+  /custom-objects/grapesjs-api/validate-email.json:
+    post:
+      tags: [Preview]
+      summary: Validate email content without rendering
+      operationId: validateEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [html]
+              properties:
+                html:
+                  type: string
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  can_send:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TokenError'
+                  warnings:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TokenError'
+
+  /custom-objects/grapesjs-api/health.json:
+    get:
+      tags: [Health]
+      summary: System health check
+      operationId: healthCheck
+      security: []
+      responses:
+        '200':
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        '503':
+          description: System is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+
+  /custom-objects/grapesjs-api/ai/suggestions.json:
+    get:
+      tags: [AI Assistant]
+      summary: Get smart token suggestions
+      operationId: getAiSuggestions
+      parameters:
+        - name: q
+          in: query
+          description: Partial token for autocomplete
+          schema:
+            type: string
+        - name: contactId
+          in: query
+          description: Contact ID for context-aware suggestions
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Token suggestions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suggestions:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TokenSuggestion'
+                  count:
+                    type: integer
+
+  /custom-objects/grapesjs-api/ai/validate.json:
+    post:
+      tags: [AI Assistant]
+      summary: Validate token and suggest fixes
+      operationId: validateAndFixToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Validation with fix suggestions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  issues:
+                    type: array
+                    items:
+                      type: string
+                  fixes:
+                    type: array
+                    items:
+                      type: string
+
+  /custom-objects/grapesjs-api/ai/analyze.json:
+    post:
+      tags: [AI Assistant]
+      summary: Analyze email content for optimization
+      operationId: analyzeContent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [html]
+              properties:
+                html:
+                  type: string
+      responses:
+        '200':
+          description: Content analysis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token_count:
+                    type: integer
+                  recommendations:
+                    type: array
+                    items:
+                      type: string
+                  performance_score:
+                    type: integer
+                    minimum: 0
+                    maximum: 100
+
+  /custom-objects/grapesjs-api/ai/subjects.json:
+    get:
+      tags: [AI Assistant]
+      summary: Suggest subject lines
+      operationId: suggestSubjects
+      parameters:
+        - name: alias
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Subject line suggestions
+
+  /custom-objects/grapesjs-api/gdpr/export/{contactId}.json:
+    get:
+      tags: [GDPR]
+      summary: Subject Access Request export
+      operationId: gdprExport
+      parameters:
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: All custom object data for the contact
+
+  /custom-objects/grapesjs-api/gdpr/erase/{contactId}.json:
+    post:
+      tags: [GDPR]
+      summary: Right to erasure
+      operationId: gdprErase
+      parameters:
+        - name: contactId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Erasure result
+
+  /custom-objects/grapesjs-api/gdpr/inventory.json:
+    get:
+      tags: [GDPR]
+      summary: PII field inventory
+      operationId: gdprInventory
+      responses:
+        '200':
+          description: PII field inventory
+
+  /custom-objects/grapesjs-api/bi/metrics:
+    get:
+      tags: [BI Connector]
+      summary: Prometheus-compatible metrics
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Prometheus text exposition format
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /custom-objects/grapesjs-api/bi/export.json:
+    get:
+      tags: [BI Connector]
+      summary: Export data for BI tools
+      operationId: exportData
+      parameters:
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, csv]
+            default: json
+        - name: alias
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10000
+      responses:
+        '200':
+          description: Exported data
+
+  /custom-objects/grapesjs-api/bi/analytics.json:
+    get:
+      tags: [BI Connector]
+      summary: Usage analytics
+      operationId: getAnalytics
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        '200':
+          description: Usage analytics data
+
+components:
+  securitySchemes:
+    mauticSession:
+      type: apiKey
+      in: cookie
+      name: mautic
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+
+  schemas:
+    CustomObject:
+      type: object
+      properties:
+        id:
+          type: integer
+        alias:
+          type: string
+        name_singular:
+          type: string
+        name_plural:
+          type: string
+        is_published:
+          type: boolean
+
+    CustomField:
+      type: object
+      properties:
+        id:
+          type: integer
+        alias:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [text, int, date, datetime, select, multiselect, url, email, phone, textarea]
+        is_published:
+          type: boolean
+
+    DataFeed:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        alias:
+          type: string
+        url:
+          type: string
+          format: uri
+        refresh_interval:
+          type: integer
+        last_fetched:
+          type: string
+          format: date-time
+        is_published:
+          type: boolean
+
+    TokenError:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [unresolved_token, unclosed_block, syntax_error, performance]
+        token:
+          type: string
+        message:
+          type: string
+
+    TokenSuggestion:
+      type: object
+      properties:
+        token:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [single_field, multi_field, repeat_block, conditional]
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        checks:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              status:
+                type: string
+                enum: [ok, error, warning]
+              message:
+                type: string

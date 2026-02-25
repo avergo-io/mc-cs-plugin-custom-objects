@@ -140,10 +140,12 @@ CustomObjects = {
         CustomObjects.removeIconFromInput(input);
         let id = input.attr('id')+'-input-icon';
         let formGroup = input.closest('.form-group');
-        let iconEl = mQuery('<span/>').addClass('fa fa-'+icon+' form-control-feedback');
+        let riIconMap = { 'check': 'ri-check-line', 'times': 'ri-close-line', 'spinner': 'ri-loader-3-line', 'search': 'ri-search-line' };
+        let riClass = riIconMap[icon] || ('ri-' + icon + '-line');
+        let iconEl = mQuery('<span/>').addClass(riClass + ' form-control-feedback');
         let ariaEl = mQuery('<span/>').addClass('sr-only').text('('+icon+')').attr('id', id);
         if (spinIt) {
-            iconEl.addClass('fa-spin');
+            iconEl.addClass('ri-spin');
         }
         formGroup.addClass('has-feedback');
         input.attr('aria-describedby', id);

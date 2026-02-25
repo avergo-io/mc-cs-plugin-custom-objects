@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -6,13 +12,13 @@ namespace MauticPlugin\CustomObjectsBundle\EventListener;
 
 use Mautic\CoreBundle\CoreEvents;
 use Mautic\CoreBundle\Event\CustomButtonEvent;
-use Mautic\CoreBundle\Templating\Helper\ButtonHelper;
+use Mautic\CoreBundle\Twig\Helper\ButtonHelper;
 use MauticPlugin\CustomObjectsBundle\Entity\CustomItem;
 use MauticPlugin\CustomObjectsBundle\Exception\ForbiddenException;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomItemPermissionProvider;
 use MauticPlugin\CustomObjectsBundle\Provider\CustomItemRouteProvider;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class CustomItemButtonSubscriber implements EventSubscriberInterface
 {
@@ -165,7 +171,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'href' => $this->routeProvider->buildEditRoute($customObjectId, $customItem->getId()),
             ],
             'btnText'   => 'mautic.core.form.edit',
-            'iconClass' => 'fa fa-pencil-square-o',
+            'iconClass' => 'ri-edit-line',
             'priority'  => 500,
         ];
     }
@@ -188,7 +194,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'data-custom-object-id'     => $customObjectId,
             ],
             'btnText'   => 'mautic.core.form.edit',
-            'iconClass' => 'fa fa-pencil-square-o',
+            'iconClass' => 'ri-edit-line',
             'priority'  => 500,
         ];
     }
@@ -203,7 +209,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'href' => $this->routeProvider->buildListRoute($customObjectId),
             ],
             'btnText'   => 'mautic.core.form.close',
-            'iconClass' => 'fa fa-fw fa-remove',
+            'iconClass' => 'ri-close-line ri-fw',
             'priority'  => 400,
         ];
     }
@@ -222,7 +228,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'href' => $this->routeProvider->buildCloneRoute($customObjectId, $customItem->getId()),
             ],
             'btnText'   => 'mautic.core.form.clone',
-            'iconClass' => 'fa fa-copy',
+            'iconClass' => 'ri-file-copy-line',
             'priority'  => 300,
         ];
     }
@@ -247,7 +253,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'data-cancel-callback'  => 'dismissConfirmation',
             ],
             'btnText'   => 'mautic.core.form.delete',
-            'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+            'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
             'priority'  => 0,
         ];
     }
@@ -266,7 +272,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'href' => $this->routeProvider->buildNewRoute($customObjectId),
             ],
             'btnText'   => 'mautic.core.form.new',
-            'iconClass' => 'fa fa-plus',
+            'iconClass' => 'ri-add-line',
             'priority'  => 500,
         ];
     }
@@ -295,12 +301,12 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
         return [
             'attr' => [
                 'href'        => '#',
-                'onclick'     => "CustomObjects.linkCustomItemWithEntity(this, event, ${customObjectId}, '${entityType}', ${entityId}, 'custom-object-${customObjectId}', ".($relationshipObjectId ?: 'null').');',
+                'onclick'     => "CustomObjects.linkCustomItemWithEntity(this, event, {`$1}, '{`$1}', {`$1}, 'custom-object-{`$1}', ".($relationshipObjectId ?: 'null').');',
                 'data-action' => $action,
                 'data-toggle' => '',
             ],
             'btnText'   => $this->translator->trans('custom.item.link'),
-            'iconClass' => 'fa fa-link',
+            'iconClass' => 'ri-link',
             'priority'  => 500,
         ];
     }
@@ -317,12 +323,12 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
         return [
             'attr' => [
                 'href'        => '#',
-                'onclick'     => "CustomObjects.unlinkCustomItemFromEntity(this, event, ${customObjectId}, '${entityType}', ${entityId}, 'custom-object-${customObjectId}');",
+                'onclick'     => "CustomObjects.unlinkCustomItemFromEntity(this, event, {`$1}, '{`$1}', {`$1}, 'custom-object-{`$1}');",
                 'data-action' => $this->routeProvider->buildUnlinkRoute($customItemId, $entityType, $entityId),
                 'data-toggle' => '',
             ],
             'btnText'   => $this->translator->trans('custom.item.unlink'),
-            'iconClass' => 'fa fa-unlink',
+            'iconClass' => 'ri-link-unlink',
             'priority'  => 500,
         ];
     }
@@ -341,7 +347,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'href' => $this->routeProvider->buildNewImportRoute($customObjectId),
             ],
             'btnText'   => 'mautic.lead.import',
-            'iconClass' => 'fa fa-upload',
+            'iconClass' => 'ri-upload-line',
             'priority'  => 350,
         ];
     }
@@ -360,7 +366,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'href' => $this->routeProvider->buildListImportRoute($customObjectId),
             ],
             'btnText'   => 'mautic.lead.lead.import.index',
-            'iconClass' => 'fa fa-history',
+            'iconClass' => 'ri-history-line',
             'priority'  => 300,
         ];
     }
@@ -380,7 +386,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'data-method' => 'POST',
             ],
             'btnText'   => 'custom.item.export',
-            'iconClass' => 'fa fa-file-text-o',
+            'iconClass' => 'ri-file-text-line',
             'priority'  => 250,
         ];
     }
@@ -399,7 +405,7 @@ class CustomItemButtonSubscriber implements EventSubscriberInterface
                 'template'      => 'batchdelete',
             ],
             'btnText'   => 'mautic.core.form.delete',
-            'iconClass' => 'fa fa-fw fa-trash-o text-danger',
+            'iconClass' => 'ri-delete-bin-line ri-fw text-danger',
             'priority'  => 0,
         ];
     }

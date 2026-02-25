@@ -1,0 +1,145 @@
+{% extends '@MauticCore/Default/content.html.twig' %}
+
+{% set mauticContent = 'suiteHealth' %}
+
+{% block headerTitle %}Plugin Suite Health Dashboard{% endblock %}
+
+{% block content %}
+<div class="suite-health-dashboard">
+    {# Summary Row #}
+    <div class="row mb-lg">
+        <div class="col-md-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <i class="ri-heart-pulse-line"></i>
+                        Suite Overview
+                    </h3>
+                </div>
+                <div class="panel-body">
+                    <div class="row text-center">
+                        <div class="col-sm-3">
+                            <h2 class="nm">{{ summary.total }}</h2>
+                            <span class="text-muted">Total Bundles</span>
+                        </div>
+                        <div class="col-sm-3">
+                            <h2 class="nm" style="color: #2ecc71;">{{ summary.healthy }}</h2>
+                            <span class="text-muted">Healthy</span>
+                        </div>
+                        <div class="col-sm-3">
+                            <h2 class="nm" style="color: #f39c12;">{{ summary.warning }}</h2>
+                            <span class="text-muted">Warning</span>
+                        </div>
+                        <div class="col-sm-3">
+                            <h2 class="nm" style="color: #e74c3c;">{{ summary.error }}</h2>
+                            <span class="text-muted">Error</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Summary bar #}
+    <div class="row mb-lg">
+        <div class="col-md-12">
+            <div class="well well-sm text-center" style="font-size: 16px;">
+                <span style="color: #2ecc71; font-weight: bold;">{{ summary.healthy }} Healthy</span>
+                <span class="text-muted"> | </span>
+                <span style="color: #f39c12; font-weight: bold;">{{ summary.warning }} Warning</span>
+                <span class="text-muted"> | </span>
+                <span style="color: #e74c3c; font-weight: bold;">{{ summary.error }} Error</span>
+            </div>
+        </div>
+    </div>
+
+    {# Bundle Status Cards Grid #}
+    <div class="row">
+        {% for bundleName, bundle in report %}
+        <div class="col-md-3 col-sm-6 mb-md">
+            <div class="panel panel-default" style="border-left: 4px solid {% if bundle.status == 'healthy' %}#2ecc71{% elseif bundle.status in ['tables_missing', 'not_loaded'] %}#f39c12{% else %}#e74c3c{% endif %};">
+                <div class="panel-body">
+                    <div class="clearfix mb-sm">
+                        <h5 class="pull-left nm" style="font-weight: bold; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ bundleName }}">
+                            {{ bundleName }}
+                        </h5>
+                        <span class="pull-right label {% if bundle.status == 'healthy' %}label-success{% elseif bundle.status in ['tables_missing', 'not_loaded'] %}label-warning{% else %}label-danger{% endif %}">
+                            {% if bundle.status == 'healthy' %}
+                                <i class="ri-check-line"></i> Healthy
+                            {% elseif bundle.status == 'tables_missing' %}
+                                <i class="ri-database-2-line"></i> Tables Missing
+                            {% elseif bundle.status == 'not_loaded' %}
+                                <i class="ri-alert-line"></i> Not Loaded
+                            {% elseif bundle.status == 'error' %}
+                                <i class="ri-close-line"></i> Config Error
+                            {% elseif bundle.status == 'missing' %}
+                                <i class="ri-prohibited-line"></i> Missing
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <table class="table table-condensed table-bordered nm" style="font-size: 12px;">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted" style="width: 40%;">Version</td>
+                                <td>{{ bundle.version }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Directory</td>
+                                <td>
+                                    {% if bundle.dirExists %}
+                                        <i class="ri-check-line text-success"></i> Present
+                                    {% else %}
+                                        <i class="ri-close-line text-danger"></i> Missing
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Config</td>
+                                <td>
+                                    {% if bundle.configValid %}
+                                        <i class="ri-check-line text-success"></i> Valid
+                                    {% else %}
+                                        <i class="ri-close-line text-danger"></i> Invalid
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Plugin</td>
+                                <td>
+                                    {% if bundle.pluginLoaded %}
+                                        <i class="ri-check-line text-success"></i> Loaded
+                                    {% else %}
+                                        <i class="ri-close-line text-danger"></i> Not Loaded
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Tables</td>
+                                <td>
+                                    {% if bundle.tablesOk %}
+                                        <i class="ri-check-line text-success"></i> OK
+                                    {% else %}
+                                        <i class="ri-alert-line text-warning"></i>
+                                        {{ bundle.missingTables|length }} missing
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    {% if bundle.missingTables|length > 0 %}
+                    <div class="mt-sm" style="margin-top: 8px;">
+                        <small class="text-danger">
+                            <strong>Missing tables:</strong>
+                            {{ bundle.missingTables|join(', ') }}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

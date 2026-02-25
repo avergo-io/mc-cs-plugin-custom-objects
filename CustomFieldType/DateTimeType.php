@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -104,6 +110,13 @@ class DateTimeType extends AbstractCustomFieldType
         $value = $fieldValue->getValue();
 
         if ($value instanceof DateTimeInterface) {
+            $params     = $fieldValue->getCustomField()->getParams();
+            $dateFormat = $params->getDateFormat();
+
+            if (null !== $dateFormat && \MauticPlugin\CustomObjectsBundle\Entity\CustomField\Params::isValidDateFormat($dateFormat)) {
+                return $value->format($dateFormat);
+            }
+
             return $value->format('Y-m-d H:i:s');
         }
 

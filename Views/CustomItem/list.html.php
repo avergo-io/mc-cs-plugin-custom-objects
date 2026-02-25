@@ -8,7 +8,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\CustomItemRouteProvider;
 $fieldData = $fieldData ?? null;
 
 if ('index' === $tmpl) {
-    $view->extend('CustomObjectsBundle:CustomItem:index.html.php');
+    $view->extend('@MauticCustomObjects/CustomItem/index.html.php');
 }
 
 $target    = '#'.$namespace;
@@ -95,7 +95,7 @@ $routeSelf = $view['router']->path(
                     <?php if ($fieldData): ?>
                         <?php foreach ($fieldData->getFields($item->getId()) as $fieldValue): ?>
                             <td>
-                                <?php echo $view->render('CustomObjectsBundle:CustomField:value.html.php', ['fieldValue'  => $fieldValue]); ?>
+                                <?php echo $view->render('@MauticCustomObjects/CustomField/value.html.php', ['fieldValue'  => $fieldValue]); ?>
                             </td>
                         <?php endforeach; ?>
                     <?php endif; ?>

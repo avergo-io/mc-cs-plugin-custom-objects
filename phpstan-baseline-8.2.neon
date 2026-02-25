@@ -1,0 +1,6 @@
+parameters:
+	phpVersion: 80200
+	ignoreErrors:
+		# PHP 8.2 specific baseline - initially empty
+		# Run: vendor/bin/phpstan analyse --generate-baseline=phpstan-baseline-8.2.neon
+		# to populate with PHP 8.2 specific issues after first analysis

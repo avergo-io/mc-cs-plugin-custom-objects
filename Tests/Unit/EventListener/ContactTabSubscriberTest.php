@@ -1,4 +1,10 @@
 <?php
+/**
+ * Custom Objects for Mautic
+ * Built & maintained by Avergo(TM)
+ * https://avergo.io/mautic
+ */
+
 
 declare(strict_types=1);
 
@@ -17,7 +23,7 @@ use MauticPlugin\CustomObjectsBundle\Provider\SessionProviderFactory;
 use MauticPlugin\CustomObjectsBundle\Repository\CustomItemRepository;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Translation\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class ContactTabSubscriberTest extends TestCase
 {
@@ -136,7 +142,7 @@ class ContactTabSubscriberTest extends TestCase
             ->method('addTemplate')
             ->withConsecutive(
                 [
-                    'CustomObjectsBundle:SubscribedEvents/Tab:link.html.php',
+                    '@MauticCustomObjects/SubscribedEvents/Tab/link.html.twig',
                     [
                         'count' => 13,
                         'title' => 'Object A',
@@ -144,7 +150,7 @@ class ContactTabSubscriberTest extends TestCase
                     ],
                 ],
                 [
-                    'CustomObjectsBundle:SubscribedEvents/Tab:modal.html.php',
+                    '@MauticCustomObjects/SubscribedEvents/Tab/modal.html.twig',
                 ]
             );
 
@@ -218,7 +224,7 @@ class ContactTabSubscriberTest extends TestCase
         $this->customContentEvent->expects($this->once())
             ->method('addTemplate')
             ->with(
-                'CustomObjectsBundle:SubscribedEvents/Tab:content.html.php',
+                '@MauticCustomObjects/SubscribedEvents/Tab/content.html.twig',
                 [
                     'customObjectId'       => 555,
                     'currentEntityId'      => 45,

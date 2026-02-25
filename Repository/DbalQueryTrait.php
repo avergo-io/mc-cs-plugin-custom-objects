@@ -4,24 +4,20 @@ declare(strict_types=1);
 
 namespace MauticPlugin\CustomObjectsBundle\Repository;
 
-use Doctrine\DBAL\Driver\Statement;
 use Doctrine\DBAL\Query\QueryBuilder;
+use Doctrine\DBAL\Result;
 
 trait DbalQueryTrait
 {
     /**
-     * Method `execute` returns Statement of int. Ensure it's Statement. (PhpStan was complaining).
+     * Execute SELECT query and return Result (Doctrine DBAL 3.x compatible).
      *
-     * @throws \UnexpectedValueException
+     * In DBAL 3.x, QueryBuilder::executeQuery() returns Result instead of Statement.
+     *
+     * @throws \Doctrine\DBAL\Exception
      */
-    private function executeSelect(QueryBuilder $queryBuilder): Statement
+    private function executeSelect(QueryBuilder $queryBuilder): Result
     {
-        $statement = $queryBuilder->execute();
-
-        if ($statement instanceof Statement) {
-            return $statement;
-        }
-
-        throw new \UnexpectedValueException(sprintf('Unexpected value of %s. Instance of %s expected.', print_r($statement, true), Statement::class));
+        return $queryBuilder->executeQuery();
     }
 }

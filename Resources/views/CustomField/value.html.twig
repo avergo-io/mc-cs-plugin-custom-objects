@@ -1,0 +1,16 @@
+{# Display custom field value with appropriate formatting #}
+{% set customFieldType = fieldValue.customField.type %}
+
+{% if fieldValue.value is instanceof('\\DateTimeInterface') %}
+    {% if customFieldType == 'date' %}
+        {{ fieldValue.value|date('Y-m-d') }}
+    {% else %}{# datetime field #}
+        {{ fieldValue.value|date('Y-m-d H:i:s') }}
+    {% endif %}
+{% elseif customFieldType in ['select', 'multiselect'] %}
+    {{ fieldValue.customField.typeObject.valueToString(fieldValue)|e }}
+{% elseif fieldValue.value is iterable %}
+    {{ fieldValue.value|join(', ')|e }}
+{% else %}
+    {{ fieldValue.value|e }}
+{% endif %}
